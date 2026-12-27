@@ -261,13 +261,11 @@ h1{background:none;-webkit-background-clip:initial;background-clip:initial;color
 <button class="btn" onclick="postComment()">发送</button></div>
 <div id="cmtMsg" style="color:#007aff;font-size:13px;margin-top:6px"></div></div>
 
-<div class="panel" id="uploadPanel" style="display:none"><h3>站主上传歌曲（批量）</h3>
-<p>点「选择文件」可一次多选（至少 10 首）批量排队发布，逐首上传、单首失败不中断整批。朋友刷新即可免登录播放。发布需要站主的 GitHub 访问令牌（仅保存在你这台设备浏览器里）。没有令牌时可「本地试听」，或把 MP3 发给 Muse 代为发布。点歌曲旁 ✏️ 可在线重命名，🗑️ 可删除歌曲（站主）。同名且文件大小/哈希相同会标注「⚠️ 重复文件」；同名但大小不同判为不同歌曲，以版本区分。</p>
+<div class="panel" id="uploadPanel" style="display:none"><h3>站主上传</h3>
 <input type="file" id="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.opus,.aiff" multiple onchange="previewFiles()"><div id="fileQueue" style="font-size:13px;color:#555;margin:6px 0"></div>
-<input type="password" id="token" placeholder="GitHub 令牌（站主填写，本地保存）">
-<p><button class="btn" id="publishBtn" onclick="publish()">发布到歌单</button>
-<button class="btn2" onclick="localPlay()">本地试听</button>
-<button class="btn2" onclick="publishIcons()">🌈 发布莫兰迪彩虹桌面图标（站主点一次）</button></p>
+<input type="password" id="token" placeholder="令牌">
+<p><button class="btn" id="publishBtn" onclick="publish()">发布</button>
+<button class="btn2" onclick="localPlay()">本地试听</button></p>
 <div id="msg"></div></div>
 
 <button class="uploadFab" title="站主上传" aria-label="站主上传" onclick="toggleUpload()"></button>
