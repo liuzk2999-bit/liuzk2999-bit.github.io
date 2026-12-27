@@ -91,6 +91,36 @@ h1{font-size:19px;margin:0;flex:1;background:linear-gradient(90deg,#e63b2e,#f08a
 .heatbar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#9b5de5,#4a90e2,#2ec4b6,#7ed957,#ffb020,#ff8a3d,#ff5f6d);background-size:220px 100%}
 .heatTag{font-weight:700}
 #posterWrap{display:none;text-align:center;margin-top:12px}#posterWrap img{max-width:100%;border-radius:14px;box-shadow:0 6px 24px #0003}
+
+/* 手机端歌曲行防竖排：文字区保底宽度，按钮紧凑，横排省略 */
+.song{width:100%;overflow:hidden;gap:8px;padding:12px 10px}
+.songInfo{flex:1 1 auto;min-width:0;overflow:hidden}
+.song .t,.song .m{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.45}
+.dupbadge{display:inline-block;white-space:nowrap}
+.heart{flex:none;width:30px;height:36px;padding:2px;font-size:17px;line-height:1}
+.playState{flex:none;width:18px;text-align:center}
+.cover{width:46px;height:46px}
+.num{width:16px}
+.top>div{min-width:0}
+h1,.sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sharebtn{flex:none;white-space:nowrap}
+.now .m{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icobtn{flex:none}
+@media(max-width:480px){
+ header{padding:12px 12px 0}
+ h1{font-size:17px}.sharebtn{padding:8px 12px;font-size:13px}
+ .list{margin:0 8px}
+ .song{gap:6px;padding:11px 8px}
+ .num{width:14px;font-size:13px}
+ .cover{width:44px;height:44px;font-size:20px}
+ .heart{width:26px;height:34px;font-size:15px;padding:1px}
+ .playState{width:16px;font-size:14px}
+ .song .t{font-size:15px}.song .m{font-size:11px}
+ .heatbar{max-width:100%}
+ .barRow{gap:8px}.spin{width:40px;height:40px;border-width:5px}
+ .icobtn{padding:3px;font-size:17px}.play{width:42px;height:42px}
+}
+@media(max-width:360px){.cover{width:40px;height:40px}.heart{width:23px;font-size:14px}.song{gap:4px;padding:10px 6px}}
 </style></head><body>
 <header>
 <div class="top"><div class="logo">♪</div>
@@ -254,14 +284,14 @@ function render(){
  $('list').innerHTML=shown.length?shown.map((s,rank)=>{const h=heatOf(s,rank,shown.length),hc=heatColor(h,42);
   return `<div class="song ${s.i===idx?'playing':''} ${s.i===sharedIdx?'shared':''}" id="songRow${s.i}" style="--heat:${hc};--heatBg:${heatColor(h,94)}" onclick="play(${s.i})"><div class="num" style="color:${hc};font-weight:700">${rank+1}</div>
    <div class="cover" style="background:${heatGrad(h)};box-shadow:0 4px 12px ${heatColor(h,70)}">${(s.title||'歌')[0]}</div>
-   <div style="flex:1;min-width:0"><div class="t" style="color:${heatColor(h,34)};font-weight:${h>.55?700:600}">${h>.75?'🔥 ':''}${s.title}${songs.filter(x=>x.title===s.title).length>1?'<span class="dupbadge" style="background:'+color(s.i)+'">版本 '+(songs.slice(0,s.i+1).filter(x=>x.title===s.title).length)+'</span>':''}</div>
+   <div class="songInfo"><div class="t" style="color:${heatColor(h,34)};font-weight:${h>.55?700:600}">${h>.75?'🔥 ':''}${s.title}${songs.filter(x=>x.title===s.title).length>1?'<span class="dupbadge" style="background:'+color(s.i)+'">版本 '+(songs.slice(0,s.i+1).filter(x=>x.title===s.title).length)+'</span>':''}</div>
    <div class="m">${s.date||''} · ${s.style||'原创 AI 音乐'} · <span class="heatTag" style="color:${hc}">▶ ${playCountOf(s)} 次播放</span>${songs.filter(x=>x.title===s.title).length>1?' · 版本 '+(songs.slice(0,s.i+1).filter(x=>x.title===s.title).length):''}</div>
    <div class="heatbar"><i style="width:${Math.max(6,Math.round(h*100))}%"></i></div></div>
    <button class="heart ${favs.includes(s.title)?'on':''}" onclick="event.stopPropagation();toggleFav('${s.title.replace(/'/g,"\\'")}')">${favs.includes(s.title)?'♥':'♡'}</button>
    <button class="heart" title="重命名" onclick="event.stopPropagation();renameSong(${s.i})">✏️</button>
    ${($('token')&&($('token').value.trim()||localStorage.getItem('gh_token')))?`<button class="heart" title="修改歌词（站主）" onclick="event.stopPropagation();openLyricEditor(${s.i})">📝</button>`:''}
    <button class="heart" title="分享这首歌" onclick="event.stopPropagation();shareSong(${s.i})">⤴</button>
-   <div style="color:${hc}">${s.i===idx&&!A.paused?'⏸':'▶'}</div></div>`}).join('')
+   <div class="playState" style="color:${hc}">${s.i===idx&&!A.paused?'⏸':'▶'}</div></div>`}).join('')
   :'<div class="empty">'+(tab==='fav'?'还没有收藏，点歌曲旁的 ♡ 收藏':'歌单正在上新，敬请期待 🎧')+'</div>';
 }
 $('q').oninput=render;
