@@ -60,6 +60,8 @@ h1{font-size:19px;margin:0;flex:1}.sub{color:#888;font-size:12px;margin-top:2px}
 .sheet.open{display:block}
 .sheetBox{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:82vh;overflow:auto}
 .sheetBox h3{margin:0 0 4px}.sheetBox .hint{color:#999;font-size:12px}
+.uploadFab{position:fixed;right:16px;bottom:158px;width:26px;height:26px;border:0;border-radius:7px;background:linear-gradient(135deg,#ff5f6d,#ffb020 45%,#2ec4b6);box-shadow:0 4px 14px #0003;cursor:pointer;z-index:35;padding:0}
+.uploadFab:active{transform:scale(.92)}
 </style></head><body>
 <header>
 <div class="top"><div class="logo">♪</div>
@@ -79,7 +81,6 @@ h1{font-size:19px;margin:0;flex:1}.sub{color:#888;font-size:12px;margin-top:2px}
 <button class="btn" onclick="playAll()">▶ 播放全部</button>
 <button class="btn2" onclick="openSheet()">🎚 音效</button>
 <button class="btn2" onclick="shareSite()">分享</button>
-<button class="btn2" onclick="document.getElementById('uploadPanel').scrollIntoView({behavior:'smooth'})">⬆ 上传</button>
 </div>
 
 <div class="list"><div class="listHead"><button class="pa" onclick="playAll()">▶</button>
@@ -88,7 +89,7 @@ h1{font-size:19px;margin:0;flex:1}.sub{color:#888;font-size:12px;margin-top:2px}
 
 <div class="panel" id="lyricPanel" style="display:none"><h3 id="lyricTitle">歌词</h3><div class="lyrics" id="lyrics"></div></div>
 
-<div class="panel" id="uploadPanel"><h3>站主上传歌曲（批量）</h3>
+<div class="panel" id="uploadPanel" style="display:none"><h3>站主上传歌曲（批量）</h3>
 <p>可多选 MP3 一键导入排队发布，朋友刷新即可免登录播放。发布需要站主的 GitHub 访问令牌（仅保存在你这台设备浏览器里）。没有令牌时可「本地试听」，或把 MP3 发给 Muse 代为发布。点歌曲旁 ✏️ 可在线重命名。</p>
 <input type="file" id="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.opus,.aiff" multiple>
 <input type="password" id="token" placeholder="GitHub 令牌（站主填写，本地保存）">
@@ -96,6 +97,7 @@ h1{font-size:19px;margin:0;flex:1}.sub{color:#888;font-size:12px;margin-top:2px}
 <button class="btn2" onclick="localPlay()">本地试听</button></p>
 <div id="msg"></div></div>
 
+<button class="uploadFab" title="站主上传" aria-label="站主上传" onclick="toggleUpload()"></button>
 <div class="sheet" id="sheet" onclick="if(event.target===this)closeSheet()">
 <div class="sheetBox"><h3>音效</h3><div class="hint" id="fxNow">原声</div>
 <h4>预设音效</h4><div class="chips" id="presets"></div>
@@ -213,6 +215,7 @@ A.ontimeupdate=()=>{syncLyrics();$('cur').textContent=fmt(A.currentTime);$('dur'
  $('progFill').style.width=(A.currentTime/A.duration*100)+'%'}};
 $('seek').oninput=e=>{if(A.duration)A.currentTime=e.target.value/100*A.duration};
 $('prog').onclick=e=>{if(A.duration)A.currentTime=e.offsetX/e.currentTarget.clientWidth*A.duration};
+function toggleUpload(){const p=$('uploadPanel');const open=p.style.display==='none';p.style.display=open?'block':'none';if(open)p.scrollIntoView({behavior:'smooth',block:'center'})}
 function shareSite(){const u=location.href.split('?')[0];
  if(navigator.share)navigator.share({title:'zack 原创AI音乐站',text:'我的原创歌单 '+songs.length+' 首原创，点开即听',url:u});
  else navigator.clipboard.writeText(u).then(()=>msg('链接已复制，发到微信即可'))}
