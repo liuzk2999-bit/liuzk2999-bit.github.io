@@ -76,6 +76,7 @@ h1{font-size:19px;margin:0;flex:1}.sub{color:#888;font-size:12px;margin-top:2px}
 .lyric-line{cursor:pointer}.lyric-line .ch{transition:color .15s}.lyric-line.on .ch.sung{color:#ff8a3d}
 .cmt{border-bottom:1px solid #f2f2f2;padding:10px 2px}.cmt .who{font-size:13px;color:#d33a31;font-weight:600}
 .cmt .when{font-size:11px;color:#bbb;margin-left:8px}.cmt .txt{font-size:14px;line-height:1.6;margin-top:3px;word-break:break-word}
+.cmtAdmin{display:none;gap:8px;align-items:center;flex-wrap:wrap;background:#fff5f5;border:1px solid #ffd9d6;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13px}.cmtAdmin button{border:1px solid #d33a31;background:#fff;color:#d33a31;border-radius:999px;padding:4px 12px;font-size:13px}.cmt .ops{margin-left:8px}.cmt .ops button{border:1px solid #ddd;background:#fff;color:#888;border-radius:999px;padding:1px 9px;font-size:11px;margin-left:5px}.cmt.hiddenC{opacity:.45}.cmt .badge{background:#999;color:#fff;border-radius:4px;font-size:10px;padding:1px 5px;margin-left:6px}
 .cmtForm{display:flex;gap:8px;margin-top:12px}.cmtForm input{flex:1;padding:10px;border:1px solid #ddd;border-radius:10px;min-width:0}
 #installBar{display:none;margin:0 14px 12px;background:linear-gradient(135deg,#fff3e0,#ffe0e0);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.7;color:#555}
 #posterWrap{display:none;text-align:center;margin-top:12px}#posterWrap img{max-width:100%;border-radius:14px;box-shadow:0 6px 24px #0003}
@@ -121,8 +122,11 @@ h1{font-size:19px;margin:0;flex:1}.sub{color:#888;font-size:12px;margin-top:2px}
 
 <div class="panel" id="commentPanel"><h3>💬 评论留言</h3>
 <p id="cmtHint">听完留一句话吧。留言保存在本机；站主填令牌后可同步到网站，所有人可见。</p>
+<div class="cmtAdmin" id="cmtAdmin"><b>👑 站主管理</b><span id="cmtState"></span>
+<button onclick="toggleCommentsEnabled()" id="cmtToggleBtn">关闭评论区</button>
+<span style="color:#999;font-size:12px">每条评论可屏蔽 / 删除</span></div>
 <div id="cmtList"><div class="empty">还没有留言，来抢沙发</div></div>
-<div class="cmtForm"><input id="cmtName" placeholder="昵称" style="flex:0 0 84px">
+<div class="cmtForm" id="cmtForm"><input id="cmtName" placeholder="昵称" style="flex:0 0 84px">
 <input id="cmtText" placeholder="写下你的感受…" maxlength="200">
 <button class="btn" onclick="postComment()">发送</button></div>
 <div id="cmtMsg" style="color:#d33a31;font-size:13px;margin-top:6px"></div></div>
@@ -541,11 +545,18 @@ function updateSleepUI(){
 }
 const _onended=A.onended;
 A.onended=()=>{if(sleepEndOfSong){sleepEndOfSong=false;updateSleepUI();msg('🌙 本曲播完，已停止');return}_onended&&_onended()};
-/* ===== 3 评论留言 ===== */
-let remoteComments=[],selectedLyric='';
+/* ===== 3 评论留言 + 站主管理 ===== */
+let remoteComments=[],commentsEnabled=true,selectedLyric='';
+const ownerToken=()=>($('token').value.trim()||localStorage.getItem('gh_token')||'');
+const isOwner=()=>!!ownerToken();
+function parseCommentsData(d){
+ if(Array.isArray(d))return{enabled:true,comments:d};
+ return{enabled:d.enabled!==false,comments:Array.isArray(d.comments)?d.comments:[]};
+}
 async function loadComments(){
  try{const r=await fetch('comments.json?t='+Date.now(),{cache:'no-store'});
-  if(r.ok)remoteComments=await r.json()}catch(e){}
+  if(r.ok){const d=parseCommentsData(await r.json());
+   remoteComments=d.comments;commentsEnabled=d.enabled}}catch(e){}
  renderComments();
 }
 function allComments(){
@@ -556,13 +567,70 @@ function allComments(){
 }
 function esc(t){return String(t).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]))}
 function renderComments(){
- const song=idx>=0?songs[idx]:null;
- const list=allComments().filter(c=>!song||!c.song||c.song===song.title);
- $('cmtList').innerHTML=list.length?list.slice(0,50).map(c=>
-  `<div class="cmt"><span class="who">${esc(c.name||'听众')}</span><span class="when">${new Date(c.ts).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}${c.song?' · 《'+esc(c.song)+'》':''}</span><div class="txt">${esc(c.text)}</div></div>`).join('')
+ const owner=isOwner(),song=idx>=0?songs[idx]:null;
+ $('cmtAdmin').style.display=owner?'flex':'none';
+ $('cmtState').textContent=commentsEnabled?'评论区开放中':'评论区已关闭，访客不能评论';
+ $('cmtToggleBtn').textContent=commentsEnabled?'🚫 关闭评论区（阻止大家评论）':'✅ 开放评论区';
+ $('cmtForm').style.display=(commentsEnabled||owner)?'flex':'none';
+ $('cmtHint').textContent=commentsEnabled
+  ?'听完留一句话吧。留言保存在本机；站主填令牌后可同步到网站，所有人可见。'
+  :(owner?'评论区已关闭，访客不能评论；你作为站主仍可留言和管理。':'🔒 评论区已由站主关闭，暂不能留言。');
+ let list=allComments().filter(c=>!song||!c.song||c.song===song.title);
+ if(!owner)list=list.filter(c=>!c.hidden);
+ $('cmtList').innerHTML=list.length?list.slice(0,50).map(c=>{
+  const ops=owner?`<span class="ops">${c.hidden
+   ?`<button onclick="shieldComment('${c.id}',false)">恢复</button>`
+   :`<button onclick="shieldComment('${c.id}',true)">屏蔽</button>`}<button onclick="deleteComment('${c.id}')">删除</button></span>`:'';
+  return `<div class="cmt${c.hidden?' hiddenC':''}"><span class="who">${esc(c.name||'听众')}</span>${c.hidden?'<span class="badge">已屏蔽</span>':''}<span class="when">${new Date(c.ts).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}${c.song?' · 《'+esc(c.song)+'》':''}</span>${ops}<div class="txt">${esc(c.text)}</div></div>`}).join('')
   :'<div class="empty">还没有留言，来抢沙发</div>';
 }
+async function saveCommentsRemote(mutator,okMsg){
+ const token=ownerToken();
+ if(!token){$('cmtMsg').textContent='需要站主令牌才能管理评论';return false}
+ try{$('cmtMsg').textContent='正在同步到网站…';
+  let cur={enabled:commentsEnabled,comments:remoteComments},sha;
+  try{const j=await gh('comments.json',token,'GET');sha=j.sha;
+   cur=parseCommentsData(JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,''))))))}catch(e){}
+  mutator(cur);
+  await gh('comments.json',token,'PUT',{message:'Moderate comments',sha,
+   content:btoa(unescape(encodeURIComponent(JSON.stringify(
+    {enabled:cur.enabled,comments:cur.comments.slice(0,500)},null,2))))});
+  remoteComments=cur.comments;commentsEnabled=cur.enabled;
+  localStorage.setItem('gh_token',token);renderComments();
+  $('cmtMsg').textContent=okMsg;setTimeout(loadComments,30000);return true;
+ }catch(e){$('cmtMsg').textContent='同步失败：'+e.message+'（令牌无效或无权限）';return false}
+}
+function localMutate(id,fn){
+ const local=JSON.parse(localStorage.getItem('comments')||'[]');
+ const i=local.findIndex(c=>c.id===id);if(i<0)return false;
+ fn(local,i);localStorage.setItem('comments',JSON.stringify(local));return true;
+}
+async function shieldComment(id,hide){
+ if(!isOwner())return;
+ const inRemote=remoteComments.some(c=>c.id===id);
+ localMutate(id,(l,i)=>{l[i].hidden=hide});
+ if(inRemote)await saveCommentsRemote(cur=>{
+   const c=cur.comments.find(x=>x.id===id);if(c)c.hidden=hide},
+   hide?'已屏蔽该评论，约1分钟后访客看不到':'已恢复该评论');
+ else{renderComments();$('cmtMsg').textContent=hide?'已屏蔽（本机留言）':'已恢复（本机留言）'}
+}
+async function deleteComment(id){
+ if(!isOwner()||!confirm('确定删除这条评论吗？删除后不可恢复。'))return;
+ const inRemote=remoteComments.some(c=>c.id===id);
+ localMutate(id,(l,i)=>l.splice(i,1));
+ if(inRemote)await saveCommentsRemote(cur=>{
+   cur.comments=cur.comments.filter(x=>x.id!==id)},'评论已删除，约1分钟后所有人刷新可见');
+ else{renderComments();$('cmtMsg').textContent='评论已删除（本机留言）'}
+}
+async function toggleCommentsEnabled(){
+ if(!isOwner())return;
+ const target=!commentsEnabled;
+ if(!target&&!confirm('关闭评论区后，访客将不能再评论。确定关闭吗？'))return;
+ await saveCommentsRemote(cur=>{cur.enabled=target},
+  target?'评论区已开放':'评论区已关闭，访客不能再评论，约1分钟后生效');
+}
 async function postComment(){
+ if(!commentsEnabled&&!isOwner()){$('cmtMsg').textContent='🔒 评论区已由站主关闭';return}
  const text=$('cmtText').value.trim();if(!text)return;
  const name=$('cmtName').value.trim()||'听众';
  localStorage.setItem('cmtName',name);
@@ -571,18 +639,14 @@ async function postComment(){
  const local=JSON.parse(localStorage.getItem('comments')||'[]');local.unshift(c);
  localStorage.setItem('comments',JSON.stringify(local.slice(0,200)));
  $('cmtText').value='';renderComments();
- const token=$('token').value.trim()||localStorage.getItem('gh_token')||'';
- if(token){try{$('cmtMsg').textContent='正在同步留言到网站…';
-   let cur=[],sha;try{const j=await gh('comments.json',token,'GET');sha=j.sha;
-    cur=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))))}catch(e){}
-   cur.unshift(c);
-   await gh('comments.json',token,'PUT',{message:'Add comment',sha,
-    content:btoa(unescape(encodeURIComponent(JSON.stringify(cur.slice(0,500),null,2))))});
-   $('cmtMsg').textContent='留言已同步，约1分钟后所有人可见 🎉';setTimeout(loadComments,30000);
-  }catch(e){$('cmtMsg').textContent='留言已存本机，同步失败：'+e.message}}
- else $('cmtMsg').textContent='留言成功（保存在本机）';
+ if(ownerToken()){
+  const ok=await saveCommentsRemote(cur=>{cur.comments.unshift(c)},
+   '留言已同步，约1分钟后所有人可见 🎉');
+  if(!ok)$('cmtMsg').textContent='留言已存本机，同步失败（见上）';
+ }else $('cmtMsg').textContent='留言成功（保存在本机）';
 }
 $('cmtName').value=localStorage.getItem('cmtName')||'';
+$('token').addEventListener('input',renderComments);
 loadComments();
 /* ===== 12 歌词海报 ===== */
 let posterBlob=null;
