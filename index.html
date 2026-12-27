@@ -205,9 +205,6 @@ h1{background:none;-webkit-background-clip:initial;background-clip:initial;color
 <div><div style="opacity:.8;font-size:12px">最新上传</div><h2 id="heroTitle">Zack原创音乐</h2>
 <div class="meta" id="heroMeta">免登录 · 点开即听 · 微信 / 朋友圈 / 各社交 App 可分享</div></div></div>
 
-<div id="installBar"><b>📱 一键添加到主屏幕</b>，桌面生成「Zack原创音乐」莫兰迪彩虹图标，像 App 一样打开，后台/车载播放更稳定。<span id="installHow"></span>
-<div style="margin-top:8px;display:flex;gap:8px"><button class="btn" id="installBtn" onclick="oneClickInstall()">📲 一键添加到主屏幕</button>
-<button class="btn2" onclick="dismissInstall()">以后再说</button></div></div>
 <div id="shareBanner"></div>
 <div class="actions">
 <button id="installMainBtn" onclick="oneClickInstall()">📲 一键添加到主屏幕</button>
@@ -785,20 +782,19 @@ async function publishIcons(){
 /* ===== 一键添加到主屏幕 ===== */
 let deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;showInstall()});
-window.addEventListener('appinstalled',()=>{$('installBar').style.display='none';$('installSheet').classList.remove('open');const b=$('installMainBtn');if(b)b.style.display='none';msg('🎉 已添加到主屏幕，桌面点莫兰迪彩虹图标即可打开')});
+window.addEventListener('appinstalled',()=>{(document.getElementById('installBar')||{}).style&&(document.getElementById('installBar').style.display='none');$('installSheet').classList.remove('open');const b=$('installMainBtn');if(b)b.style.display='none';msg('🎉 已添加到主屏幕，桌面点莫兰迪彩虹图标即可打开')});
 function isStandalone(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone}
 function isIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent)}
 function isWeChat(){return /micromessenger/i.test(navigator.userAgent)}
 function showInstall(){
  if(isStandalone()){const b=$('installMainBtn');if(b)b.style.display='none';return}
  if(localStorage.getItem('installDismissed'))return;
- $('installHow').textContent=isIOS()?' iPhone 点按钮看图文步骤。':' Android 点按钮一键安装。';
- $('installBar').style.display='block';
+ /* 已去重：仅保留操作区一键添加到主屏幕按钮 */
 }
 async function oneClickInstall(fromSheet){
  if(isStandalone()){msg('已在主屏幕 App 中打开 🎉');return}
  if(deferredPrompt){deferredPrompt.prompt();const r=await deferredPrompt.userChoice;
-  if(r.outcome==='accepted'){$('installBar').style.display='none';$('installSheet').classList.remove('open')}
+  if(r.outcome==='accepted'){(document.getElementById('installBar')||{}).style&&(document.getElementById('installBar').style.display='none');$('installSheet').classList.remove('open')}
   deferredPrompt=null;return}
  showInstallGuide();
 }
@@ -811,7 +807,7 @@ function showInstallGuide(){
  $('installSheetBtn').style.display=deferredPrompt?'':'none';
  $('installSheet').classList.add('open');
 }
-function dismissInstall(){localStorage.setItem('installDismissed','1');$('installBar').style.display='none'}
+function dismissInstall(){localStorage.setItem('installDismissed','1')}
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 setTimeout(showInstall,1200);
 /* ===== 7 音质选择 ===== */
