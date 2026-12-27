@@ -1,0 +1,130 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>zack 原创AI音乐站</title>
+<meta name="description" content="zack 的原创 AI 音乐，免登录在线播放">
+<meta property="og:title" content="zack 原创AI音乐站"><meta property="og:description" content="原创 AI 音乐，点开即听">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f5f5;color:#222}
+header{background:#fff;padding:14px 16px 10px;position:sticky;top:0;z-index:5;box-shadow:0 1px 6px #0001}
+h1{font-size:20px;margin:0}.sub{color:#888;font-size:13px;margin-top:4px}
+.search{margin-top:10px;background:#f2f2f2;border-radius:999px;padding:9px 14px;color:#999;font-size:14px;width:100%;border:0}
+.tabs{display:flex;gap:22px;margin-top:12px;font-size:16px}.tabs b{color:#d33a31;border-bottom:3px solid #d33a31;padding-bottom:6px}
+.hero{margin:14px;border-radius:16px;padding:22px;color:#fff;background:linear-gradient(135deg,#234,#d33a31)}
+.hero h2{margin:0 0 6px;font-size:24px}.btn{background:#d33a31;color:#fff;border:0;border-radius:999px;padding:11px 22px;font-size:16px}
+.btn2{background:#fff;color:#d33a31;border:1px solid #d33a31;border-radius:999px;padding:10px 18px;font-size:15px}
+.list{background:#fff;margin:0 14px 110px;border-radius:16px;overflow:hidden}
+.song{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid #f0f0f0;cursor:pointer}
+.cover{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,#345,#d33a31);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.song .t{font-size:16px}.song .m{color:#999;font-size:12px;margin-top:3px}.num{color:#bbb;width:20px;text-align:center}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -2px 12px #0002;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.bar .now{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.controls{display:flex;align-items:center;gap:14px;margin-top:6px}.play{width:44px;height:44px;border-radius:50%;background:#d33a31;color:#fff;border:0;font-size:18px;flex:none}
+input[type=range]{flex:1;accent-color:#d33a31}select{border:1px solid #ddd;border-radius:999px;padding:6px}
+.panel{background:#fff;margin:14px;border-radius:16px;padding:16px}.panel h3{margin:0 0 8px}.panel p{color:#666;font-size:13px;line-height:1.6}
+.panel input[type=text],.panel input[type=password]{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin:6px 0}
+#msg{color:#d33a31;font-size:13px;min-height:18px}.empty{padding:28px;text-align:center;color:#999}
+</style></head><body>
+<header><h1>🎵 我的原创歌单</h1><div class="sub" id="count">加载中…</div>
+<input class="search" id="q" placeholder="搜歌名">
+<div class="tabs"><b>全部歌曲</b><span style="color:#888">原创 AI 音乐</span></div></header>
+
+<div class="hero"><h2>zack 原创AI音乐站</h2><div>免登录 · 点开即听 · 微信可分享</div>
+<p><button class="btn" onclick="playAll()">▶ 播放全部</button>
+<button class="btn2" onclick="shareSite()">分享链接</button></p></div>
+
+<div class="list" id="list"><div class="empty">加载歌单…</div></div>
+
+<div class="panel"><h3>站主上传歌曲</h3>
+<p>选择 MP3 后点「发布到歌单」，歌曲会存入本站仓库，朋友刷新即可免登录播放。发布需要站主的 GitHub 访问令牌（仅保存在你这台设备浏览器里，不上传到任何服务器）。没有令牌时，可先「本地试听」确认歌曲，或把 MP3 发给 Muse 代为发布。</p>
+<input type="file" id="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" multiple>
+<input type="password" id="token" placeholder="GitHub 令牌（站主填写，本地保存）">
+<p><button class="btn" onclick="publish()">发布到歌单</button>
+<button class="btn2" onclick="localPlay()">本地试听</button></p>
+<div id="msg"></div></div>
+
+<div class="bar"><div class="now" id="now">未播放</div>
+<div class="controls"><button class="play" id="pp" onclick="toggle()">▶</button>
+<span id="cur">0:00</span><input type="range" id="seek" value="0" min="0" max="100">
+<span id="dur">0:00</span>
+<select id="eq" onchange="setEQ(this.value)" title="音效">
+<option value="flat">原声</option><option value="bass">重低音</option><option value="vocal">人声增强</option>
+<option value="bright">明亮通透</option><option value="soft">轻柔舒缓</option><option value="hall">演唱会</option></select>
+</div></div>
+<audio id="audio" crossorigin="anonymous"></audio>
+<script>
+const OWNER='liuzk2999-bit',REPO='liuzk2999-bit.github.io';
+let songs=[],idx=-1;const A=document.getElementById('audio');
+const fmt=s=>isNaN(s)?'0:00':Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+async function load(){
+ try{const r=await fetch('songs.json?t='+Date.now());songs=await r.json()}catch(e){songs=[]}
+ render();
+}
+function render(){
+ const q=document.getElementById('q').value.trim();
+ const shown=songs.map((s,i)=>({...s,i})).filter(s=>!q||s.title.includes(q));
+ document.getElementById('count').textContent=songs.length+' 首原创 · 免登录在线播放';
+ document.getElementById('list').innerHTML=shown.length?shown.map(s=>
+  `<div class="song" onclick="play(${s.i})"><div class="num">${s.i+1}</div><div class="cover">${(s.title||'歌')[0]}</div>
+   <div style="flex:1"><div class="t">${s.title}</div><div class="m">${s.date||''} · 原创 AI 音乐</div></div><div>▶</div></div>`).join('')
+  :'<div class="empty">歌单正在上新，敬请期待 🎧</div>';
+}
+document.getElementById('q').oninput=render;
+function play(i){if(!songs[i])return;idx=i;A.src=songs[i].url;A.play();
+ document.getElementById('now').textContent='♪ '+songs[i].title;initEQ();}
+function playAll(){if(songs.length)play(0);else msg('歌单暂无歌曲，站主上传后即可播放')}
+function toggle(){if(!A.src){playAll();return}A.paused?A.play():A.pause()}
+A.onplay=()=>pp.textContent='⏸';A.onpause=()=>pp.textContent='▶';
+A.onended=()=>{if(idx+1<songs.length)play(idx+1)};
+A.ontimeupdate=()=>{cur.textContent=fmt(A.currentTime);dur.textContent=fmt(A.duration);
+ if(A.duration)seek.value=A.currentTime/A.duration*100};
+seek.oninput=()=>{if(A.duration)A.currentTime=seek.value/100*A.duration};
+function shareSite(){const u=location.href.split('?')[0];
+ if(navigator.share)navigator.share({title:'zack 原创AI音乐站',text:'我的原创 AI 音乐，点开即听',url:u});
+ else navigator.clipboard.writeText(u).then(()=>msg('链接已复制，发到微信即可'))}
+function msg(t){document.getElementById('msg').textContent=t}
+function localPlay(){const f=file.files[0];if(!f)return msg('先选择音频文件');
+ A.src=URL.createObjectURL(f);A.play();now.textContent='♪ 本地试听：'+f.name;initEQ()}
+/* WebAudio EQ presets */
+let ctx,filters;
+function initEQ(){if(ctx){ctx.resume();return}
+ try{ctx=new(window.AudioContext||window.webkitAudioContext)();
+ const src=ctx.createMediaElementSource(A);
+ filters=[100,400,1000,4000,10000].map(f=>{const b=ctx.createBiquadFilter();
+  b.type='peaking';b.frequency.value=f;b.Q.value=1;b.gain.value=0;return b});
+ src.connect(filters[0]);for(let i=0;i<4;i++)filters[i].connect(filters[i+1]);
+ filters[4].connect(ctx.destination);setEQ(document.getElementById('eq').value)}catch(e){}}
+function setEQ(v){if(!filters)return;
+ const P={flat:[0,0,0,0,0],bass:[9,5,0,-1,0],vocal:[-2,1,5,4,1],bright:[0,0,2,5,7],soft:[3,2,0,-2,-3],hall:[4,2,0,3,4]};
+ (P[v]||P.flat).forEach((g,i)=>filters[i].gain.value=g)}
+/* Owner publish via GitHub Contents API */
+const b64=buf=>{let s='';const b=new Uint8Array(buf);for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(s)};
+async function gh(path,token,method,body){
+ const r=await fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/contents/'+path,
+ {method,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'},
+  body:body?JSON.stringify(body):undefined});
+ if(!r.ok)throw new Error('GitHub '+r.status);return r.json()}
+async function publish(){
+ const token=document.getElementById('token').value.trim()||localStorage.getItem('gh_token')||'';
+ if(!file.files.length)return msg('先选择音频文件');
+ if(!token)return msg('发布需要站主令牌：请填写，或把 MP3 发给 Muse 代发');
+ localStorage.setItem('gh_token',token);
+ try{
+  for(const f of file.files){
+   msg('正在发布 '+f.name+' …');
+   const name=Date.now()+'-'+f.name.replace(/[^\w.\-\u4e00-\u9fa5]/g,'_');
+   await gh('songs/'+encodeURIComponent(name),token,'PUT',
+    {message:'Add song '+f.name,content:b64(await f.arrayBuffer())});
+   let cur=[];let sha;
+   try{const j=await gh('songs.json',token,'GET');sha=j.sha;
+    cur=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))))}catch(e){}
+   cur.unshift({title:f.name.replace(/\.[^.]+$/,''),url:'songs/'+name,
+    date:new Date().toISOString().slice(0,10)});
+   await gh('songs.json',token,'PUT',{message:'Update playlist',sha,
+    content:btoa(unescape(encodeURIComponent(JSON.stringify(cur,null,2))))});
+  }
+  msg('发布成功！约 1 分钟后刷新即可播放 🎉');setTimeout(load,60000);
+ }catch(e){msg('发布失败：'+e.message+'（令牌权限或文件过大，单文件建议 <25MB）')}
+}
+document.getElementById('token').value=localStorage.getItem('gh_token')||'';
+load();
+</script></body></html>
