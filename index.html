@@ -156,7 +156,8 @@ h1{font-size:19px;margin:0;flex:1;background:linear-gradient(90deg,#e63b2e,#f08a
 <input type="file" id="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.opus,.aiff" multiple>
 <input type="password" id="token" placeholder="GitHub 令牌（站主填写，本地保存）">
 <p><button class="btn" onclick="publish()">发布到歌单</button>
-<button class="btn2" onclick="localPlay()">本地试听</button></p>
+<button class="btn2" onclick="localPlay()">本地试听</button>
+<button class="btn2" onclick="publishIcons()">🌈 发布彩虹桌面图标（站主点一次）</button></p>
 <div id="msg"></div></div>
 
 <button class="uploadFab" title="站主上传" aria-label="站主上传" onclick="toggleUpload()"></button>
@@ -579,6 +580,34 @@ async function publish(){
 $('token').value=localStorage.getItem('gh_token')||'';
 /* ===== 逐字歌词平滑刷新 ===== */
 function karaokeLoop(){if(!A.paused){syncLyrics();requestAnimationFrame(karaokeLoop)}}
+
+/* ===== 站主发布彩虹桌面图标 PNG ===== */
+async function publishIcons(){
+ const token=$('token').value.trim()||localStorage.getItem('gh_token')||'';
+ if(!token)return msg('发布图标需要站主令牌：请先在上方填写令牌');
+ localStorage.setItem('gh_token',token);
+ msg('正在生成并发布彩虹图标…');
+ try{
+  for(const [name,size] of [['icon-512.png',512],['icon-192.png',192],['apple-touch-icon.png',180]]){
+   const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');
+   const g=x.createLinearGradient(0,0,size,size);
+   [[0,'#ff3b30'],[.18,'#ff9500'],[.36,'#ffcc00'],[.54,'#34c759'],[.72,'#00c7be'],[.88,'#007aff'],[1,'#af52de']].forEach(([o,col])=>g.addColorStop(o,col));
+   x.fillStyle=g;x.fillRect(0,0,size,size);
+   x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=size*.014;
+   x.beginPath();x.arc(size/2,size/2,size*.30,0,7);x.stroke();
+   x.strokeStyle='rgba(255,255,255,.45)';x.lineWidth=size*.006;
+   x.beginPath();x.arc(size/2,size/2,size*.255,0,7);x.stroke();
+   x.textAlign='center';x.textBaseline='middle';x.font='bold '+size*.55+'px sans-serif';
+   x.fillStyle='rgba(0,0,0,.35)';x.fillText('♪',size/2+size*.012,size/2+size*.014);
+   x.fillStyle='#fff';x.fillText('♪',size/2,size/2);
+   const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+   const content=b64(await blob.arrayBuffer());
+   let sha;try{sha=(await gh(name,token,'GET')).sha}catch(e){}
+   await gh(name,token,'PUT',{message:'彩虹音乐桌面图标 '+name,content,...(sha?{sha}:{})});
+  }
+  msg('🌈 彩虹桌面图标发布成功！约1分钟后，朋友添加到主屏幕就是彩虹音乐图标');
+ }catch(e){msg('图标发布失败：'+e.message+'（检查令牌权限）')}
+}
 /* ===== 一键添加到主屏幕 ===== */
 let deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;showInstall()});
