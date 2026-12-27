@@ -38,6 +38,9 @@ h1{font-size:19px;margin:0;flex:1}.sub{color:#888;font-size:12px;margin-top:2px}
 .cover{width:50px;height:50px;border-radius:10px;color:#fff;display:flex;align-items:center;justify-content:center;font-size:23px;flex:none}
 .song .t{font-size:16px}.song .m{color:#999;font-size:12px;margin-top:3px}.num{color:#bbb;width:20px;text-align:center;flex:none}
 .heart{font-size:19px;color:#ccc;background:none;border:0;padding:6px}.heart.on{color:#d33a31}
+.song.shared{outline:2px solid #d33a31;outline-offset:-2px;background:#fdf0ef}
+#shareBanner{display:none;margin:0 14px 12px;background:linear-gradient(135deg,#d33a31,#ff8a3d);color:#fff;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.6}
+#shareBanner button{background:#fff;color:#d33a31;border:0;border-radius:999px;padding:9px 20px;font-size:15px;font-weight:700;margin-top:8px}
 .panel{background:#fff;margin:14px;border-radius:16px;padding:16px}.panel h3{margin:0 0 8px}.panel p{color:#666;font-size:13px;line-height:1.6}
 .panel input[type=password]{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin:6px 0}
 #msg{color:#d33a31;font-size:13px;min-height:18px}.empty{padding:28px;text-align:center;color:#999}
@@ -94,6 +97,7 @@ h1{font-size:19px;margin:0;flex:1}.sub{color:#888;font-size:12px;margin-top:2px}
 <div id="installBar"><b>📱 添加到主屏幕</b>，像 App 一样打开，后台/车载播放更稳定。<span id="installHow"></span>
 <div style="margin-top:8px;display:flex;gap:8px"><button class="btn" id="installBtn" onclick="doInstall()">添加到主屏幕</button>
 <button class="btn2" onclick="dismissInstall()">以后再说</button></div></div>
+<div id="shareBanner"></div>
 <div class="actions">
 <button class="btn" onclick="playAll()">▶ 播放全部</button>
 <button class="btn2" onclick="openSheet()">🎚 音效</button>
@@ -163,6 +167,7 @@ h1{font-size:19px;margin:0;flex:1}.sub{color:#888;font-size:12px;margin-top:2px}
 <script>
 const OWNER='liuzk2999-bit',REPO='liuzk2999-bit.github.io';
 let songs=[],idx=-1,tab='all',mode=localStorage.getItem('mode')||'seq';
+let sharedIdx=-1,sharedHandled=false;
 let favs=JSON.parse(localStorage.getItem('favs')||'[]');
 let sortMode=localStorage.getItem('sortMode')||'plays';
 let playCounts={};try{playCounts=JSON.parse(localStorage.getItem('playCounts')||'{}')}catch(e){}
@@ -184,7 +189,7 @@ let songsSig='';
 async function load(){try{const r=await fetch('songs.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const data=await r.json();const sig=JSON.stringify(data);
  if(sig!==songsSig){const curUrl=idx>=0&&songs[idx]?songs[idx].url:null;const blobs={};songs.forEach(x=>{if(x._blob)blobs[x.url]=x._blob});
   songs=data;songs.forEach(x=>{if(blobs[x.url])x._blob=blobs[x.url]});songsSig=sig;
-  if(curUrl){const ni=songs.findIndex(x=>x.url===curUrl);if(ni>=0)idx=ni}render();setTimeout(preloadParts,1200)}}catch(e){if(!songs.length)render()}}
+  if(curUrl){const ni=songs.findIndex(x=>x.url===curUrl);if(ni>=0)idx=ni}render();setTimeout(preloadParts,1200);if(!sharedHandled)handleSharedSong()}}catch(e){if(!songs.length)render()}}
 setInterval(()=>{if(!document.hidden)load()},20000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){updateMediaSession()}else{load();updateMediaSession()}});
 window.addEventListener('pagehide',()=>updateMediaSession());
@@ -201,12 +206,13 @@ function render(){
  if(newest){$('heroTitle').textContent=newest.title;$('heroCover').textContent=(newest.title||'♪')[0];
   $('heroMeta').textContent=(newest.date||'')+' · 原创 AI 音乐';}
  $('list').innerHTML=shown.length?shown.map((s,rank)=>
-  `<div class="song ${s.i===idx?'playing':''}" onclick="play(${s.i})"><div class="num">${rank+1}</div>
+  `<div class="song ${s.i===idx?'playing':''} ${s.i===sharedIdx?'shared':''}" id="songRow${s.i}" onclick="play(${s.i})"><div class="num">${rank+1}</div>
    <div class="cover" style="background:${color(s.i)}">${(s.title||'歌')[0]}</div>
    <div style="flex:1;min-width:0"><div class="t" style="${songs.filter(x=>x.title===s.title).length>1?'color:'+color(s.i)+';font-weight:700':''}">${s.title}${songs.filter(x=>x.title===s.title).length>1?'<span class="dupbadge" style="background:'+color(s.i)+'">版本 '+(songs.slice(0,s.i+1).filter(x=>x.title===s.title).length)+'</span>':''}</div>
    <div class="m">${s.date||''} · ${s.style||'原创 AI 音乐'} · ▶ ${playCountOf(s)} 次播放${songs.filter(x=>x.title===s.title).length>1?' · 版本 '+(songs.slice(0,s.i+1).filter(x=>x.title===s.title).length):''}</div></div>
    <button class="heart ${favs.includes(s.title)?'on':''}" onclick="event.stopPropagation();toggleFav('${s.title.replace(/'/g,"\\'")}')">${favs.includes(s.title)?'♥':'♡'}</button>
    <button class="heart" title="重命名" onclick="event.stopPropagation();renameSong(${s.i})">✏️</button>
+   <button class="heart" title="分享这首歌" onclick="event.stopPropagation();shareSong(${s.i})">⤴</button>
    <div>${s.i===idx&&!A.paused?'⏸':'▶'}</div></div>`).join('')
   :'<div class="empty">'+(tab==='fav'?'还没有收藏，点歌曲旁的 ♡ 收藏':'歌单正在上新，敬请期待 🎧')+'</div>';
 }
@@ -271,7 +277,7 @@ function preloadNext(){
   else{const a=new Audio();a.preload='auto';a.src=encodeURI(n.url)}
  }catch(e){}},2500);
 }
-async function play(i,count=true){if(!songs[i])return;idx=i;if(count)bumpPlay(i);if(curPreset!=='原声'||curAmb!=='无')initAudio();
+async function play(i,count=true){if(!songs[i])return;idx=i;if(count)bumpPlay(i);try{history.replaceState(null,'',songShareUrl(i))}catch(e){}if(curPreset!=='原声'||curAmb!=='无')initAudio();
  $('now').textContent=songs[i].title;$('nowMeta').textContent=(songs[i].style||'原创 AI 音乐')+' · '+modeName();
  const sc=$('spinCover');sc.textContent=(songs[i].title||'♪')[0];sc.style.background=color(i);
  setupLyrics(songs[i]);updateMediaSession();
@@ -339,6 +345,27 @@ A.ontimeupdate=()=>{const nowMs=Date.now();if(nowMs-lastPosAt>5000){lastPosAt=no
 $('seek').oninput=e=>{if(A.duration)A.currentTime=e.target.value/100*A.duration};
 $('prog').onclick=e=>{if(A.duration)A.currentTime=e.offsetX/e.currentTarget.clientWidth*A.duration};
 function toggleUpload(){const p=$('uploadPanel');const open=p.style.display==='none';p.style.display=open?'block':'none';if(open)p.scrollIntoView({behavior:'smooth',block:'center'})}
+function songVersion(i){return songs.slice(0,i+1).filter(x=>x.title===songs[i].title).length}
+function songShareUrl(i){const s=songs[i];if(!s)return location.href.split('?')[0];
+ const dup=songs.filter(x=>x.title===s.title).length>1;
+ return location.origin+location.pathname+'?song='+encodeURIComponent(s.title)+(dup?'&v='+songVersion(i):'')}
+function shareSong(i){const s=songs[i];if(!s)return;const u=songShareUrl(i);
+ const text='《'+s.title+'》· zack 原创，点开即听';
+ if(navigator.share)navigator.share({title:'《'+s.title+'》',text:text,url:u}).catch(()=>{});
+ else if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>msg('《'+s.title+'》链接已复制，发到微信即可'));
+ else prompt('复制这首歌的链接',u)}
+function handleSharedSong(){sharedHandled=true;
+ const q=new URLSearchParams(location.search),name=q.get('song');if(!name||!songs.length)return;
+ const v=parseInt(q.get('v')||'1',10)||1;
+ const matches=songs.map((s,i)=>i).filter(i=>songs[i].title===name);
+ if(!matches.length){msg('分享的歌曲《'+name+'》暂未找到');return}
+ const i=matches[Math.min(v,matches.length)-1];sharedIdx=i;render();
+ document.title='《'+songs[i].title+'》· zack 原创AI音乐站';
+ const row=$('songRow'+i);if(row)row.scrollIntoView({behavior:'smooth',block:'center'});
+ play(i).then(()=>setTimeout(()=>{
+  if(A.paused){const b=$('shareBanner');b.style.display='block';
+   b.innerHTML='🎧 朋友分享了《'+songs[i].title+'》给你<br><button onclick="play('+i+');document.getElementById(\'shareBanner\').style.display=\'none\'">▶ 播放这首歌</button>'}
+ },600))}
 function shareSite(){const u=location.href.split('?')[0];
  if(navigator.share)navigator.share({title:'zack 原创AI音乐站',text:'我的原创歌单 '+songs.length+' 首原创，点开即听',url:u});
  else navigator.clipboard.writeText(u).then(()=>msg('链接已复制，发到微信即可'))}
