@@ -121,7 +121,13 @@ const A=document.getElementById('audio'),$=id=>document.getElementById(id);
 const fmt=s=>isNaN(s)?'0:00':Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const COLORS=['#1d3b2a','#8a5a12','#234','#5b2a6e','#7a1f1f','#14532d','#334155'];
 const color=i=>COLORS[i%COLORS.length];
-async function load(){try{const r=await fetch('songs.json?t='+Date.now());songs=await r.json()}catch(e){songs=[]}render()}
+let songsSig='';
+async function load(){try{const r=await fetch('songs.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const data=await r.json();const sig=JSON.stringify(data);
+ if(sig!==songsSig){const curUrl=idx>=0&&songs[idx]?songs[idx].url:null;const blobs={};songs.forEach(x=>{if(x._blob)blobs[x.url]=x._blob});
+  songs=data;songs.forEach(x=>{if(blobs[x.url])x._blob=blobs[x.url]});songsSig=sig;
+  if(curUrl){const ni=songs.findIndex(x=>x.url===curUrl);if(ni>=0)idx=ni}render()}}catch(e){if(!songs.length)render()}}
+setInterval(()=>{if(!document.hidden)load()},20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 function setTab(t){tab=t;$('tabAll').className=t==='all'?'on':'';$('tabFav').className=t==='fav'?'on':'';render()}
 function render(){
  const q=$('q').value.trim();
@@ -136,7 +142,7 @@ function render(){
   `<div class="song ${s.i===idx?'playing':''}" onclick="play(${s.i})"><div class="num">${s.i+1}</div>
    <div class="cover" style="background:${color(s.i)}">${(s.title||'歌')[0]}</div>
    <div style="flex:1;min-width:0"><div class="t">${s.title}</div>
-   <div class="m">${s.date||''} · ${s.style||'原创 AI 音乐'}</div></div>
+   <div class="m">${s.date||''} · ${s.style||'原创 AI 音乐'}${songs.filter(x=>x.title===s.title).length>1?' · 版本 '+(songs.slice(0,s.i+1).filter(x=>x.title===s.title).length):''}</div></div>
    <button class="heart ${favs.includes(s.title)?'on':''}" onclick="event.stopPropagation();toggleFav('${s.title.replace(/'/g,"\\'")}')">${favs.includes(s.title)?'♥':'♡'}</button>
    <button class="heart" title="重命名" onclick="event.stopPropagation();renameSong(${s.i})">✏️</button>
    <div>${s.i===idx&&!A.paused?'⏸':'▶'}</div></div>`).join('')
@@ -157,7 +163,7 @@ async function play(i){if(!songs[i])return;idx=i;if(curPreset!=='原声'||curAmb
    for(let j=0;j<bin.length;j++)bytes[j]=bin.charCodeAt(j);
    songs[i]._blob=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));msg('');}
   A.src=songs[i]._blob;
- }else A.src=songs[i].url;
+ }else A.src=encodeURI(songs[i].url);
  A.play();render()}
 function playAll(){if(songs.length)play(0);else msg('歌单暂无歌曲')}
 function toggle(){if(!A.src){playAll();return}A.paused?A.play():A.pause()}
@@ -173,6 +179,7 @@ function cycleMode(){const i=MODES.findIndex(m=>m[0]===mode);mode=MODES[(i+1)%3]
 $('modeBtn').textContent=MODES.find(m=>m[0]===mode)[1];
 A.onplay=()=>{$('pp').textContent='⏸';$('spinCover').classList.add('spinning');render()};
 A.onpause=()=>{$('pp').textContent='▶';$('spinCover').classList.remove('spinning');render()};
+A.onerror=()=>{if(A.src)msg('音频加载失败，请检查网络后重试')};
 A.onended=()=>{if(mode==='loop'){A.currentTime=0;A.play()}else next()};
 A.ontimeupdate=()=>{$('cur').textContent=fmt(A.currentTime);$('dur').textContent=fmt(A.duration);
  if(A.duration){$('seek').value=A.currentTime/A.duration*100;
@@ -216,13 +223,13 @@ function initAudio(){if(ctx){ctx.resume();return}
  applyPreset(curPreset)}catch(e){}}
 function updateRouting(){if(!ctx)return;
  const pure=eqFlat&&reverbAmt===0;
- dryGain.gain.value=pure?1:0;fxGain.gain.value=pure?0:1}
-function applyPreset(name){curPreset=name;localStorage.setItem('preset',name);localStorage.setItem('presetV2','1');updateRouting();
+ dryGain.gain.value=pure?1:0;fxGain.gain.value=pure?0:1;if(wet)wet.gain.value=pure?0:reverbAmt*.5}
+function applyPreset(name){curPreset=name;localStorage.setItem('preset',name);localStorage.setItem('presetV2','1');
  document.querySelectorAll('#presets .chip').forEach(c=>c.classList.toggle('on',c.textContent===name));
  $('fxNow').textContent=name+(curAmb!=='无'?' + '+curAmb:'');
  const g=PRESETS[name]||PRESETS['原声'];
  eqFlat=g.every(v=>v===0);if(filters)g.forEach((v,i)=>filters[i].gain.value=v*.7);
- document.querySelectorAll('#eqSliders input').forEach((s,i)=>s.value=g[i])}
+ document.querySelectorAll('#eqSliders input').forEach((s,i)=>s.value=g[i]);updateRouting()}
 function noiseBuffer(){const len=ctx.sampleRate*3;const buf=ctx.createBuffer(1,len,ctx.sampleRate);
  const d=buf.getChannelData(0);let last=0;
  for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.2}return buf}
@@ -243,10 +250,10 @@ function setAmbient(name){curAmb=name;
 $('presets').innerHTML=Object.keys(PRESETS).map(n=>`<span class="chip" onclick="initAudio();applyPreset('${n}')">${n}</span>`).join('');
 $('ambients').innerHTML=AMBIENTS.map(n=>`<span class="chip ${n==='无'?'on':''}" onclick="initAudio();setAmbient('${n}')">${n}</span>`).join('');
 $('eqSliders').innerHTML=['低频','中低','中频','中高','高频'].map((n,i)=>
- `<div class="eqrow"><span>${n}</span><input type="range" min="-12" max="12" value="0" oninput="initAudio();eqFlat=false;if(filters)filters[${i}].gain.value=this.value*.7;updateRouting()"></div>`).join('');
+ `<div class="eqrow"><span>${n}</span><input type="range" min="-12" max="12" value="0" oninput="initAudio();if(filters)filters[${i}].gain.value=this.value*.7;eqFlat=[...document.querySelectorAll('#eqSliders input')].every(x=>+x.value===0);updateRouting()"></div>`).join('');
 $('ambVol').oninput=e=>{if(ambGain)ambGain.gain.value=e.target.value/100};
-$('reverb').oninput=e=>{initAudio();if(wet)reverbAmt=e.target.value/100;wet.gain.value=reverbAmt*.5;updateRouting()};
-$('speed').oninput=e=>{A.playbackRate=e.target.value/100;$('speedV').textContent=(e.target.value/100).toFixed(1)+'x'};
+$('reverb').oninput=e=>{initAudio();reverbAmt=e.target.value/100;updateRouting()};
+$('speed').oninput=e=>{A.preservesPitch=true;A.playbackRate=e.target.value/100;$('speedV').textContent=(e.target.value/100).toFixed(1)+'x'};
 applyPreset(curPreset);
 function openSheet(){$('sheet').classList.add('open')}
 function closeSheet(){$('sheet').classList.remove('open')}
@@ -295,10 +302,10 @@ async function publish(){
    try{const j=await gh('songs.json',token,'GET');sha=j.sha;
     cur=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))))}catch(e){}
    cur.unshift({title:f.name.replace(/\.[^.]+$/,''),url:'songs/'+name,
-    date:new Date().toISOString().slice(0,10)});
+    date:new Date().toLocaleDateString('sv-SE')});
    await gh('songs.json',token,'PUT',{message:'Update playlist',sha,
     content:btoa(unescape(encodeURIComponent(JSON.stringify(cur,null,2))))});}
-  msg('发布成功！约 1 分钟后刷新即可播放 🎉');setTimeout(load,60000);
+  msg('发布成功！正在后台同步歌单… 🎉');[3000,10000,20000,40000,70000].forEach(t=>setTimeout(load,t));
  }catch(e){msg('发布失败：'+e.message+'（令牌权限或文件过大，单文件建议 <25MB）')}}
 $('token').value=localStorage.getItem('gh_token')||'';
 load();
