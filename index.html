@@ -227,7 +227,6 @@ h1{background:none;-webkit-background-clip:initial;background-clip:initial;color
 <button class="btn2" onclick="openSleep()">⏰ 定时关闭<span id="sleepTag"></span></button>
 <button class="btn2" id="qualityBtn" onclick="cycleQuality()">音质：高品质</button>
 </div>
-<div style="margin:0 14px 12px;color:#999;font-size:12px;line-height:1.6">🔒 锁屏 / 车载蓝牙：先点播放再锁屏或切后台，锁屏与车机可暂停、切歌。后台播放请保持「原声」且不开环境音，最稳定；微信内打开如锁屏暂停，请用 Safari 打开并「添加到主屏幕」。</div>
 
 <div class="list"><div class="listHead"><button class="pa" onclick="playAll()">▶</button>
 <b id="listTitle">播放全部</b><span style="color:#999" id="listCount"></span>
@@ -262,7 +261,7 @@ h1{background:none;-webkit-background-clip:initial;background-clip:initial;color
 <div id="cmtMsg" style="color:#007aff;font-size:13px;margin-top:6px"></div></div>
 
 <div class="panel" id="uploadPanel" style="display:none"><h3>站主上传</h3>
-<input type="file" id="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.opus,.aiff" multiple onchange="previewFiles()"><div id="fileQueue" style="font-size:13px;color:#555;margin:6px 0"></div>
+<label for="file" id="fileLabel" style="display:block;text-align:center;background:#007aff;color:#fff;font-size:17px;font-weight:600;padding:16px;border-radius:16px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation">📁 选择文件（可多选）</label><input type="file" id="file" accept="audio/*" multiple onchange="previewFiles()" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;opacity:0"><div id="fileQueue" style="font-size:13px;color:#555;margin:6px 0"></div>
 <input type="password" id="token" placeholder="令牌">
 <p><button class="btn" id="publishBtn" onclick="publish()">发布</button>
 <button class="btn2" onclick="localPlay()">本地试听</button></p>
