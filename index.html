@@ -248,11 +248,9 @@ h1{background:none;-webkit-background-clip:initial;background-clip:initial;color
 <button class="btn2" onclick="downloadPoster()">保存图片</button></p></div></div>
 
 <div class="panel" id="commentPanel"><h3>💬 评论留言</h3>
-<p id="cmtHint">听完留一句话吧。留言保存在本机；站主填令牌后可同步到网站，所有人可见。</p>
-<div class="cmtAdmin" id="cmtAdmin"><b>👑 站主管理</b><span id="cmtState"></span>
-<button onclick="toggleCommentsEnabled()" id="cmtToggleBtn">关闭评论区</button>
-<span style="color:#999;font-size:12px">每条评论可屏蔽 / 删除</span></div>
-<div id="cmtList"><div class="empty">还没有留言，来抢沙发</div></div>
+<div class="cmtAdmin" id="cmtAdmin">
+<button onclick="toggleCommentsEnabled()" id="cmtToggleBtn">关闭评论区</button></div>
+<div id="cmtList"></div>
 <div class="cmtForm" id="cmtForm"><input id="cmtName" placeholder="昵称" style="flex:0 0 84px">
 <input id="cmtText" placeholder="写下你的感受…" maxlength="200">
 <button class="btn" onclick="postComment()">发送</button></div>
@@ -942,12 +940,8 @@ function esc(t){return String(t).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&
 function renderComments(){
  const owner=isOwner(),song=idx>=0?songs[idx]:null;
  $('cmtAdmin').style.display=owner?'flex':'none';
- $('cmtState').textContent=commentsEnabled?'评论区开放中':'评论区已关闭，访客不能评论';
- $('cmtToggleBtn').textContent=commentsEnabled?'🚫 关闭评论区（阻止大家评论）':'✅ 开放评论区';
+ $('cmtToggleBtn').textContent=commentsEnabled?'🚫 关闭评论区':'✅ 开放评论区';
  $('cmtForm').style.display=(commentsEnabled||owner)?'flex':'none';
- $('cmtHint').textContent=commentsEnabled
-  ?'听完留一句话吧。留言保存在本机；站主填令牌后可同步到网站，所有人可见。'
-  :(owner?'评论区已关闭，访客不能评论；你作为站主仍可留言和管理。':'🔒 评论区已由站主关闭，暂不能留言。');
  let list=allComments().filter(c=>!song||!c.song||c.song===song.title);
  if(!owner)list=list.filter(c=>!c.hidden);
  $('cmtList').innerHTML=list.length?list.slice(0,50).map(c=>{
@@ -955,7 +949,7 @@ function renderComments(){
    ?`<button onclick="shieldComment('${c.id}',false)">恢复</button>`
    :`<button onclick="shieldComment('${c.id}',true)">屏蔽</button>`}<button onclick="deleteComment('${c.id}')">删除</button></span>`:'';
   return `<div class="cmt${c.hidden?' hiddenC':''}"><span class="who">${esc(c.name||'听众')}</span>${c.hidden?'<span class="badge">已屏蔽</span>':''}<span class="when">${new Date(c.ts).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}${c.song?' · 《'+esc(c.song)+'》':''}</span>${ops}<div class="txt">${esc(c.text)}</div></div>`}).join('')
-  :'<div class="empty">还没有留言，来抢沙发</div>';
+  :'';
 }
 async function saveCommentsRemote(mutator,okMsg){
  const token=ownerToken();
