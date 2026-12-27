@@ -97,6 +97,9 @@ h1{font-size:19px;margin:0;flex:1;background:linear-gradient(90deg,#b76e79,#c48b
 .songInfo{flex:1 1 auto;min-width:0;overflow:hidden}
 .song .t,.song .m{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.45}
 .dupbadge{display:inline-block;white-space:nowrap}
+.dupfilebadge{display:inline-block;white-space:nowrap;font-size:11px;color:#fff;background:#d70015;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px;font-weight:700}
+.song.dupfile{outline:2px dashed #d70015;outline-offset:-2px;background:#fff2f2}
+.dupwarn{color:#d70015;font-weight:700}
 .heart{flex:none;width:30px;height:36px;padding:2px;font-size:17px;line-height:1}
 .playState{flex:none;width:18px;text-align:center}
 .cover{width:46px;height:46px}
@@ -259,7 +262,7 @@ h1{background:none;-webkit-background-clip:initial;background-clip:initial;color
 <div id="cmtMsg" style="color:#007aff;font-size:13px;margin-top:6px"></div></div>
 
 <div class="panel" id="uploadPanel" style="display:none"><h3>站主上传歌曲（批量）</h3>
-<p>可多选 MP3 一键导入排队发布，朋友刷新即可免登录播放。发布需要站主的 GitHub 访问令牌（仅保存在你这台设备浏览器里）。没有令牌时可「本地试听」，或把 MP3 发给 Muse 代为发布。点歌曲旁 ✏️ 可在线重命名。</p>
+<p>可多选 MP3 一键导入排队发布，朋友刷新即可免登录播放。发布需要站主的 GitHub 访问令牌（仅保存在你这台设备浏览器里）。没有令牌时可「本地试听」，或把 MP3 发给 Muse 代为发布。点歌曲旁 ✏️ 可在线重命名，🗑️ 可删除歌曲（站主）。同名且文件大小/哈希相同会标注「⚠️ 重复文件」；同名但大小不同判为不同歌曲，以版本区分。</p>
 <input type="file" id="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.opus,.aiff" multiple>
 <input type="password" id="token" placeholder="GitHub 令牌（站主填写，本地保存）">
 <p><button class="btn" onclick="publish()">发布到歌单</button>
@@ -363,6 +366,18 @@ setInterval(()=>{if(!document.hidden)load()},20000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){updateMediaSession()}else{load();updateMediaSession()}});
 window.addEventListener('pagehide',()=>updateMediaSession());
 function setTab(t){tab=t;$('tabAll').className=t==='all'?'on':'';$('tabFav').className=t==='fav'?'on':'';render()}
+/* 重复判定：同名+哈希/大小相同=重复文件；同名+大小不同=不同歌曲(版本区分) */
+const fmtSize=n=>n?(n/1048576).toFixed(2)+'MB':'';
+function dupInfo(song){
+ const same=songs.map((x,i)=>({...x,i})).filter(x=>x.title===song.title);
+ if(same.length<2)return{kind:'unique',ver:1,total:1};
+ const ver=same.findIndex(x=>x.url===song.url)+1;
+ const fp=x=>x.hash||(x.size?'size:'+x.size:null);
+ const mine=fp(song);
+ const dup=mine?same.find(x=>x.url!==song.url&&fp(x)===mine):null;
+ if(dup)return{kind:'dupfile',ver,total:same.length,dupVer:same.findIndex(x=>x.url===dup.url)+1};
+ return{kind:'version',ver,total:same.length};
+}
 function render(){
  const q=$('q').value.trim();
  let shown=sortedIdx().map(i=>({...songs[i],i}));
@@ -375,15 +390,16 @@ function render(){
  if(newest){$('heroTitle').textContent=newest.title;$('heroCover').textContent=(newest.title||'♪')[0];
   $('heroMeta').textContent=(newest.date||'')+' · 原创 AI 音乐';}
  $('list').innerHTML=shown.length?shown.map((s,rank)=>{const h=heatOf(s,rank,shown.length),hc=heatColor(h,42);
-  return `<div class="song ${s.i===idx?'playing':''} ${s.i===sharedIdx?'shared':''}" id="songRow${s.i}" style="--heat:${hc};--heatBg:${heatColor(h,94)}" onclick="play(${s.i})"><div class="num" style="color:${hc};font-weight:700">${rank+1}</div>
+  const di=dupInfo(s);return `<div class="song ${s.i===idx?'playing':''} ${s.i===sharedIdx?'shared':''} ${di.kind==='dupfile'?'dupfile':''}" id="songRow${s.i}" style="--heat:${hc};--heatBg:${heatColor(h,94)}" onclick="play(${s.i})"><div class="num" style="color:${hc};font-weight:700">${rank+1}</div>
    <div class="cover" style="background:${heatGrad(h)};box-shadow:0 4px 12px ${heatColor(h,70)}">${(s.title||'歌')[0]}</div>
-   <div class="songInfo"><div class="t" style="color:${heatColor(h,34)};font-weight:${h>.55?700:600}">${h>.75?'🔥 ':''}${s.title}${songs.filter(x=>x.title===s.title).length>1?'<span class="dupbadge" style="background:'+color(s.i)+'">版本 '+(songs.slice(0,s.i+1).filter(x=>x.title===s.title).length)+'</span>':''}</div>
-   <div class="m">${s.date||''} · ${s.style||'原创 AI 音乐'} · <span class="heatTag" style="color:${hc}">▶ ${playCountOf(s)} 次播放</span>${songs.filter(x=>x.title===s.title).length>1?' · 版本 '+(songs.slice(0,s.i+1).filter(x=>x.title===s.title).length):''}</div>
+   <div class="songInfo"><div class="t" style="color:${heatColor(h,34)};font-weight:${h>.55?700:600}">${h>.75?'🔥 ':''}${s.title}${di.kind==='dupfile'?'<span class="dupfilebadge">⚠️ 重复文件</span>':di.kind==='version'?'<span class="dupbadge" style="background:'+color(s.i)+'">版本 '+di.ver+'</span>':''}</div>
+   <div class="m">${s.date||''} · ${s.style||'原创 AI 音乐'} · <span class="heatTag" style="color:${hc}">▶ ${playCountOf(s)} 次播放</span>${s.size?' · '+fmtSize(s.size):''}${di.kind==='dupfile'?' · <span class="dupwarn">与版本'+di.dupVer+'文件完全相同，建议删除</span>':di.kind==='version'?' · 版本 '+di.ver+'（文件不同）':''}</div>
    <div class="heatbar"><i style="width:${Math.max(6,Math.round(h*100))}%"></i></div></div>
    <button class="heart ${favs.includes(songKey(s))?'on':''}" onclick="event.stopPropagation();toggleFav(${s.i})">${favs.includes(songKey(s))?'♥':'♡'}</button>
    <button class="heart" title="重命名" onclick="event.stopPropagation();renameSong(${s.i})">✏️</button>
    ${($('token')&&($('token').value.trim()||localStorage.getItem('gh_token')))?`<button class="heart" title="修改歌词（站主）" onclick="event.stopPropagation();openLyricEditor(${s.i})">📝</button>`:''}
    <button class="heart" title="分享这首歌" onclick="event.stopPropagation();shareSong(${s.i})">⤴</button>
+   ${($('token')&&($('token').value.trim()||localStorage.getItem('gh_token')))?`<button class="heart" title="删除歌曲（站主）" onclick="event.stopPropagation();deleteSong(${s.i})">🗑️</button>`:''}
    <div class="playState" style="color:${hc}">${s.i===idx&&!A.paused?'⏸':'▶'}</div></div>`}).join('')
   :'<div class="empty">'+(tab==='fav'?'还没有收藏，点歌曲旁的 ♡ 收藏':'歌单正在上新，敬请期待 🎧')+'</div>';
 }
@@ -729,6 +745,37 @@ async function renameSong(i){
   msg('重命名成功：'+title+'，约1分钟后所有人刷新可见 🎉');
  }catch(e){msg('本地已改名，同步失败：'+e.message+'，请发 Muse 同步。')}
 }
+/* ===== 站主删除歌曲 ===== */
+async function deleteSong(i){
+ const s=songs[i];if(!s)return;
+ const token=$('token').value.trim()||localStorage.getItem('gh_token')||'';
+ if(!token){msg('删除需要站主令牌：点右下彩色小方块填写令牌');return}
+ const di=dupInfo(s);
+ const label='《'+s.title+'》'+(di.kind==='dupfile'?'（⚠️ 重复文件，与版本'+di.dupVer+'相同）':di.kind==='version'?'（版本 '+di.ver+'）':'')+(s.size?' · '+fmtSize(s.size):'');
+ if(!confirm('确定删除 '+label+' 吗？\n将删除歌单记录和音频文件，不可恢复。'))return;
+ msg('正在删除 '+label+' …');
+ try{
+  const j=await gh('songs.json',token,'GET');
+  const cur=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))));
+  const next=cur.filter(x=>x.url!==s.url);
+  if(next.length===cur.length)throw new Error('歌单里找不到这首歌');
+  await gh('songs.json',token,'PUT',{message:'Delete song '+s.title,sha:j.sha,
+   content:btoa(unescape(encodeURIComponent(JSON.stringify(next,null,2))))});
+  /* 删除音频文件（直链或分片） */
+  const files=s.parts?Array.from({length:s.parts},(_,p)=>s.url+String(p).padStart(2,'0')):[s.url];
+  let fileFail=0;
+  for(const fp of files){
+   try{const enc=fp.split('/').map(encodeURIComponent).join('/');
+    const meta=await gh(enc,token,'GET');
+    await gh(enc,token,'DELETE',{message:'Delete song file '+s.title,sha:meta.sha});
+   }catch(e){fileFail++}}
+  localStorage.setItem('gh_token',token);
+  if(idx===i){A.pause();idx=-1;$('now').textContent='未播放'}else if(idx>i)idx--;
+  songs=songs.filter(x=>x.url!==s.url);songsSig='';render();
+  msg('已删除 '+label+(fileFail?'（歌单已删，'+fileFail+' 个文件删除失败，可发 Muse 清理）':'，歌单与文件已删除')+'，约1分钟后所有人刷新可见');
+  [5000,20000,50000].forEach(t=>setTimeout(load,t));
+ }catch(e){msg('删除失败：'+e.message+'（令牌无效或无权限）')}
+}
 /* ===== 站主批量发布 ===== */
 const b64=buf=>{let s='';const b=new Uint8Array(buf);
  for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(s)};
@@ -746,13 +793,18 @@ async function publish(){
  localStorage.setItem('gh_token',token);
  try{let done=0;
   for(const f of files){msg(`正在发布 ${++done}/${files.length}：${f.name} …`);
+   const buf=await f.arrayBuffer();
+   let hash='';try{hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',buf))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){}
+   const title0=f.name.replace(/\.[^.]+$/,'');
+   const exist=songs.find(x=>x.title===title0&&(hash&&x.hash===hash||x.size===f.size));
+   if(exist&&!confirm('⚠️《'+title0+'》与已有歌曲文件完全相同（'+fmtSize(f.size)+'），是重复文件。仍要上传吗？')){msg('已跳过重复文件：'+f.name);continue}
    const name=Date.now()+'-'+f.name.replace(/[^\w.\-一-龥]/g,'_');
    await gh('songs/'+encodeURIComponent(name),token,'PUT',
-    {message:'Add song '+f.name,content:b64(await f.arrayBuffer())});
+    {message:'Add song '+f.name,content:b64(buf)});
    let cur=[],sha;
    try{const j=await gh('songs.json',token,'GET');sha=j.sha;
     cur=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))))}catch(e){}
-   cur.unshift({title:f.name.replace(/\.[^.]+$/,''),url:'songs/'+name,
+   cur.unshift({title:title0,url:'songs/'+name,size:f.size,...(hash?{hash}:{}),
     date:new Date().toLocaleDateString('sv-SE')});
    await gh('songs.json',token,'PUT',{message:'Update playlist',sha,
     content:btoa(unescape(encodeURIComponent(JSON.stringify(cur,null,2))))});}
