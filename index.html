@@ -3,6 +3,14 @@
 <title>zack 原创AI音乐站</title>
 <meta name="description" content="zack 的原创 AI 音乐，免登录在线播放">
 <meta property="og:title" content="zack 原创AI音乐站"><meta property="og:description" content="原创 AI 音乐，点开即听">
+<meta name="theme-color" content="#d33a31">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="原创音乐站">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f5f5;color:#222;padding-bottom:150px}
@@ -82,6 +90,7 @@ h1{font-size:19px;margin:0;flex:1}.sub{color:#888;font-size:12px;margin-top:2px}
 <button class="btn2" onclick="openSheet()">🎚 音效</button>
 <button class="btn2" onclick="shareSite()">分享</button>
 </div>
+<div style="margin:0 14px 12px;color:#999;font-size:12px;line-height:1.6">🔒 锁屏 / 车载蓝牙：先点播放再锁屏或切后台，锁屏与车机可暂停、切歌。后台播放请保持「原声」且不开环境音，最稳定；微信内打开如锁屏暂停，请用 Safari 打开并「添加到主屏幕」。</div>
 
 <div class="list"><div class="listHead"><button class="pa" onclick="playAll()">▶</button>
 <b id="listTitle">播放全部</b><span style="color:#999" id="listCount"></span></div>
@@ -119,7 +128,7 @@ h1{font-size:19px;margin:0;flex:1}.sub{color:#888;font-size:12px;margin-top:2px}
 <button class="icobtn" onclick="openSheet()">🎚</button></div>
 <div class="seekrow"><span id="cur">0:00</span><input type="range" id="seek" value="0" min="0" max="100"><span id="dur">0:00</span></div>
 </div>
-<audio id="audio" crossorigin="anonymous" preload="auto"></audio>
+<audio id="audio" crossorigin="anonymous" preload="auto" playsinline webkit-playsinline x-webkit-airplay="allow"></audio>
 <script>
 const OWNER='liuzk2999-bit',REPO='liuzk2999-bit.github.io';
 let songs=[],idx=-1,tab='all',mode=localStorage.getItem('mode')||'seq';
@@ -132,9 +141,10 @@ let songsSig='';
 async function load(){try{const r=await fetch('songs.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const data=await r.json();const sig=JSON.stringify(data);
  if(sig!==songsSig){const curUrl=idx>=0&&songs[idx]?songs[idx].url:null;const blobs={};songs.forEach(x=>{if(x._blob)blobs[x.url]=x._blob});
   songs=data;songs.forEach(x=>{if(blobs[x.url])x._blob=blobs[x.url]});songsSig=sig;
-  if(curUrl){const ni=songs.findIndex(x=>x.url===curUrl);if(ni>=0)idx=ni}render()}}catch(e){if(!songs.length)render()}}
+  if(curUrl){const ni=songs.findIndex(x=>x.url===curUrl);if(ni>=0)idx=ni}render();setTimeout(preloadParts,1200)}}catch(e){if(!songs.length)render()}}
 setInterval(()=>{if(!document.hidden)load()},20000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){updateMediaSession()}else{load();updateMediaSession()}});
+window.addEventListener('pagehide',()=>updateMediaSession());
 function setTab(t){tab=t;$('tabAll').className=t==='all'?'on':'';$('tabFav').className=t==='fav'?'on':'';render()}
 function render(){
  const q=$('q').value.trim();
@@ -158,19 +168,74 @@ function render(){
 $('q').oninput=render;
 function toggleFav(t){favs=favs.includes(t)?favs.filter(x=>x!==t):[...favs,t];
  localStorage.setItem('favs',JSON.stringify(favs));render()}
+
+/* ===== 后台播放：Media Session（锁屏/车载蓝牙控制） ===== */
+function artworkURI(song,i){
+ const c=color(i>=0?i:0),ch=((song&&song.title)||'♪')[0];
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="#d33a31"/></linearGradient></defs><rect width="512" height="512" fill="url(#g)"/><circle cx="256" cy="256" r="150" fill="none" stroke="#ffffff55" stroke-width="10"/><text x="256" y="300" font-size="150" text-anchor="middle" fill="#fff" font-family="sans-serif">${ch}</text></svg>`;
+ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+let msReady=false,lastPosAt=0;
+function updateMediaSession(){
+ if(!('mediaSession' in navigator))return;
+ try{
+  const song=idx>=0?songs[idx]:null;
+  if(song||A.src){
+   navigator.mediaSession.metadata=new MediaMetadata({
+    title:song?song.title:($('now').textContent||'原创 AI 音乐'),
+    artist:'zack',album:'zack 原创AI音乐站',
+    artwork:[{src:artworkURI(song,idx),sizes:'512x512',type:'image/svg+xml'},
+             {src:new URL('icon.svg',location.href).href,sizes:'512x512',type:'image/svg+xml'}]});
+  }
+  navigator.mediaSession.playbackState=A.paused?'paused':'playing';
+  if(A.duration&&isFinite(A.duration)&&navigator.mediaSession.setPositionState){
+   navigator.mediaSession.setPositionState({duration:A.duration,
+    playbackRate:A.playbackRate||1,position:Math.min(A.currentTime,A.duration)});
+  }
+ }catch(e){}
+ if(msReady)return;msReady=true;
+ const ms=navigator.mediaSession,set=(a,fn)=>{try{ms.setActionHandler(a,fn)}catch(e){}};
+ set('play',()=>{if(ctx&&ctx.state==='suspended')ctx.resume();A.play().catch(()=>{})});
+ set('pause',()=>A.pause());
+ set('previoustrack',()=>prev());
+ set('nexttrack',()=>next());
+ set('seekbackward',d=>{A.currentTime=Math.max(0,A.currentTime-((d&&d.seekOffset)||10))});
+ set('seekforward',d=>{if(A.duration)A.currentTime=Math.min(A.duration,A.currentTime+((d&&d.seekOffset)||10))});
+ set('seekto',d=>{if(d&&d.seekTime!=null)A.currentTime=d.seekTime});
+ set('stop',()=>{A.pause();A.currentTime=0;updateMediaSession()});
+}
+async function assembleParts(song){
+ if(!song.parts||song._blob)return song._blob;
+ let t='';for(let p=0;p<song.parts;p++)t+=await(await fetch(song.url+String(p).padStart(2,'0'))).text();
+ const bin=atob(t.replace(/\s/g,''));const bytes=new Uint8Array(bin.length);
+ for(let j=0;j<bin.length;j++)bytes[j]=bin.charCodeAt(j);
+ song._blob=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));
+ return song._blob;
+}
+let preloading=false;
+async function preloadParts(){
+ if(preloading)return;preloading=true;
+ try{for(const song of songs){if(song.parts&&!song._blob)await assembleParts(song)}}catch(e){}
+ preloading=false;
+}
+function preloadNext(){
+ if(!songs.length||mode==='loop'||mode==='shuffle')return;
+ const n=songs[(idx+1)%songs.length];if(!n)return;
+ setTimeout(()=>{try{
+  if(n.parts){assembleParts(n).catch(()=>{})}
+  else{const a=new Audio();a.preload='auto';a.src=encodeURI(n.url)}
+ }catch(e){}},2500);
+}
 async function play(i){if(!songs[i])return;idx=i;if(curPreset!=='原声'||curAmb!=='无')initAudio();
  $('now').textContent=songs[i].title;$('nowMeta').textContent=(songs[i].style||'原创 AI 音乐')+' · '+modeName();
  const sc=$('spinCover');sc.textContent=(songs[i].title||'♪')[0];sc.style.background=color(i);
- setupLyrics(songs[i]);
+ setupLyrics(songs[i]);updateMediaSession();
  if(songs[i].parts){
   if(!songs[i]._blob){msg('正在加载 '+songs[i].title+' …');
-   let t='';for(let p=0;p<songs[i].parts;p++)t+=await(await fetch(songs[i].url+String(p).padStart(2,'0'))).text();
-   const bin=atob(t.replace(/\s/g,''));const bytes=new Uint8Array(bin.length);
-   for(let j=0;j<bin.length;j++)bytes[j]=bin.charCodeAt(j);
-   songs[i]._blob=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));msg('');}
+   try{await assembleParts(songs[i])}catch(e){msg('歌曲加载失败，请检查网络后重试');return}msg('');}
   A.src=songs[i]._blob;
  }else A.src=encodeURI(songs[i].url);
- A.play();render()}
+ A.play().catch(()=>msg('请点播放按钮开始播放'));render();preloadNext()}
 let lyricLines=[],lyricTimes=[],lyricIdx=-1;
 function setupLyrics(song){
  const panel=$('lyricPanel'),box=$('lyrics');
@@ -195,7 +260,7 @@ function syncLyrics(){
  const el=$('ll'+cur);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
 }
 function playAll(){if(songs.length)play(0);else msg('歌单暂无歌曲')}
-function toggle(){if(!A.src){playAll();return}A.paused?A.play():A.pause()}
+function toggle(){if(!A.src){playAll();return}if(A.paused){if(ctx&&ctx.state==='suspended')ctx.resume();A.play().catch(()=>msg('请再点一次播放'))}else A.pause()}
 function next(){if(!songs.length)return;
  if(mode==='shuffle')play(Math.floor(Math.random()*songs.length));
  else play((idx+1)%songs.length)}
@@ -206,11 +271,12 @@ function cycleMode(){const i=MODES.findIndex(m=>m[0]===mode);mode=MODES[(i+1)%3]
  localStorage.setItem('mode',mode);$('modeBtn').textContent=MODES[(i+1)%3][1];msg(modeName());
  if(idx>=0)$('nowMeta').textContent=(songs[idx].style||'原创 AI 音乐')+' · '+modeName()}
 $('modeBtn').textContent=MODES.find(m=>m[0]===mode)[1];
-A.onplay=()=>{$('pp').textContent='⏸';$('spinCover').classList.add('spinning');render()};
-A.onpause=()=>{$('pp').textContent='▶';$('spinCover').classList.remove('spinning');render()};
+A.onplay=()=>{$('pp').textContent='⏸';$('spinCover').classList.add('spinning');render();updateMediaSession()};
+A.onloadedmetadata=()=>updateMediaSession();
+A.onpause=()=>{$('pp').textContent='▶';$('spinCover').classList.remove('spinning');render();updateMediaSession()};
 A.onerror=()=>{if(A.src)msg('音频加载失败，请检查网络后重试')};
-A.onended=()=>{if(mode==='loop'){A.currentTime=0;A.play()}else next()};
-A.ontimeupdate=()=>{syncLyrics();$('cur').textContent=fmt(A.currentTime);$('dur').textContent=fmt(A.duration);
+A.onended=()=>{updateMediaSession();if(mode==='loop'){A.currentTime=0;A.play().catch(()=>{})}else next()};
+A.ontimeupdate=()=>{const nowMs=Date.now();if(nowMs-lastPosAt>5000){lastPosAt=nowMs;updateMediaSession()}syncLyrics();$('cur').textContent=fmt(A.currentTime);$('dur').textContent=fmt(A.duration);
  if(A.duration){$('seek').value=A.currentTime/A.duration*100;
  $('progFill').style.width=(A.currentTime/A.duration*100)+'%'}};
 $('seek').oninput=e=>{if(A.duration)A.currentTime=e.target.value/100*A.duration};
@@ -221,7 +287,7 @@ function shareSite(){const u=location.href.split('?')[0];
  else navigator.clipboard.writeText(u).then(()=>msg('链接已复制，发到微信即可'))}
 function msg(t){$('msg').textContent=t}
 function localPlay(){const f=$('file').files[0];if(!f)return msg('先选择音频文件');
- A.src=URL.createObjectURL(f);A.play();$('now').textContent='本地试听：'+f.name}
+ idx=-1;A.src=URL.createObjectURL(f);$('now').textContent='本地试听：'+f.name;updateMediaSession();A.play().catch(()=>msg('请点播放按钮开始播放'))}
 /* ===== 音效：16 预设 + 环境音 + 均衡器 + 混响 ===== */
 const PRESETS={'原声':[0,0,0,0,0],'重低音':[9,5,0,-1,0],'人声增强':[-2,1,5,4,1],'明亮通透':[0,0,2,5,7],
 '流行':[4,2,-1,3,4],'摇滚':[6,3,-2,3,6],'爵士':[4,3,1,2,3],'古典':[3,2,0,2,4],
@@ -256,7 +322,7 @@ function updateRouting(){if(!ctx)return;
  dryGain.gain.value=pure?1:0;fxGain.gain.value=pure?0:1;if(wet)wet.gain.value=pure?0:reverbAmt*.5}
 function applyPreset(name){curPreset=name;localStorage.setItem('preset',name);localStorage.setItem('presetV2','1');
  document.querySelectorAll('#presets .chip').forEach(c=>c.classList.toggle('on',c.textContent===name));
- $('fxNow').textContent=name+(curAmb!=='无'?' + '+curAmb:'');
+ $('fxNow').textContent=name+(curAmb!=='无'?' + '+curAmb:'')+((name!=='原声'||curAmb!=='无')?'（后台/锁屏播放建议切回原声）':'');
  const g=PRESETS[name]||PRESETS['原声'];
  eqFlat=g.every(v=>v===0);if(filters)g.forEach((v,i)=>filters[i].gain.value=v*.7);
  document.querySelectorAll('#eqSliders input').forEach((s,i)=>s.value=g[i]);updateRouting()}

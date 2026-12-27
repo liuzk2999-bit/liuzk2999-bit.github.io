@@ -1,0 +1,13 @@
+{
+  "name": "zack 原创AI音乐站",
+  "short_name": "原创音乐站",
+  "description": "zack 的原创 AI 音乐，免登录在线播放，支持锁屏与车载蓝牙控制",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#d33a31",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
