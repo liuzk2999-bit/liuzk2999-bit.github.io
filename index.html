@@ -73,7 +73,9 @@ h1{font-size:19px;margin:0;flex:1}.sub{color:#888;font-size:12px;margin-top:2px}
 .sheetBox h3{margin:0 0 4px}.sheetBox .hint{color:#999;font-size:12px}
 .uploadFab{position:fixed;right:16px;bottom:158px;width:26px;height:26px;border:0;border-radius:7px;background:linear-gradient(135deg,#ff5f6d,#ffb020 45%,#2ec4b6);box-shadow:0 4px 14px #0003;cursor:pointer;z-index:35;padding:0}
 .uploadFab:active{transform:scale(.92)}
-.lyric-line{cursor:pointer}.lyric-line .ch{transition:color .15s}.lyric-line.on .ch.sung{color:#ff8a3d}
+.lyric-line{cursor:pointer}
+#lyricEditor textarea{width:100%;min-height:260px;box-sizing:border-box;border:1px solid #ddd;border-radius:10px;padding:10px;font-size:14px;line-height:1.7;font-family:inherit}
+#lyricEditor input{width:100%;box-sizing:border-box;border:1px solid #ddd;border-radius:10px;padding:9px;margin:6px 0}.lyric-line .ch{transition:color .15s}.lyric-line.on .ch.sung{color:#ff8a3d}
 .cmt{border-bottom:1px solid #f2f2f2;padding:10px 2px}.cmt .who{font-size:13px;color:#d33a31;font-weight:600}
 .cmt .when{font-size:11px;color:#bbb;margin-left:8px}.cmt .txt{font-size:14px;line-height:1.6;margin-top:3px;word-break:break-word}
 .cmtAdmin{display:none;gap:8px;align-items:center;flex-wrap:wrap;background:#fff5f5;border:1px solid #ffd9d6;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13px}.cmtAdmin button{border:1px solid #d33a31;background:#fff;color:#d33a31;border-radius:999px;padding:4px 12px;font-size:13px}.cmt .ops{margin-left:8px}.cmt .ops button{border:1px solid #ddd;background:#fff;color:#888;border-radius:999px;padding:1px 9px;font-size:11px;margin-left:5px}.cmt.hiddenC{opacity:.45}.cmt .badge{background:#999;color:#fff;border-radius:4px;font-size:10px;padding:1px 5px;margin-left:6px}
@@ -116,7 +118,15 @@ h1{font-size:19px;margin:0;flex:1}.sub{color:#888;font-size:12px;margin-top:2px}
 <div class="panel" id="lyricPanel" style="display:none"><h3 id="lyricTitle">歌词</h3>
 <p style="margin:0 0 6px">逐字同步中 · 点任意一句歌词可生成海报分享</p>
 <div class="lyrics" id="lyrics"></div>
-<p><button class="btn2" onclick="makePoster()">🖼 生成歌词海报</button></p>
+<p><button class="btn2" onclick="makePoster()">🖼 生成歌词海报</button>
+<button class="btn2" id="lyricEditBtn" style="display:none" onclick="openLyricEditor(idx)">✏️ 修改歌词（站主）</button></p>
+<div id="lyricEditor" style="display:none;text-align:left">
+<p style="color:#999;font-size:12px;line-height:1.7;margin:4px 0">👑 站主歌词修改器：直接改错字，保留每行开头的 [分:秒] 时间轴不要动，同步滚动才准确。保存后同步上传，准确歌词立即显示，约1分钟后所有人刷新可见。</p>
+<input type="password" id="lyricToken" placeholder="GitHub 令牌（站主填写，本地保存）">
+<textarea id="lyricText" placeholder="在此粘贴或修改歌词，每句一行，可带 [00:18.70] 时间轴"></textarea>
+<p><button class="btn" onclick="saveLyrics()">💾 保存并同步歌词</button>
+<button class="btn2" onclick="closeLyricEditor()">取消</button></p>
+<div id="lyricMsg" style="color:#d33a31;font-size:13px"></div></div>
 <div id="posterWrap"><img id="posterImg" alt="歌词海报"><p><button class="btn" onclick="sharePoster()">分享海报</button>
 <button class="btn2" onclick="downloadPoster()">保存图片</button></p></div></div>
 
@@ -189,10 +199,11 @@ const A=document.getElementById('audio'),$=id=>document.getElementById(id);
 const fmt=s=>isNaN(s)?'0:00':Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const COLORS=['#1d3b2a','#8a5a12','#234','#5b2a6e','#7a1f1f','#14532d','#334155'];
 const color=i=>COLORS[i%COLORS.length];
-let songsSig='';
+let songsSig='';const lyricOverrides={};
 async function load(){try{const r=await fetch('songs.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const data=await r.json();const sig=JSON.stringify(data);
  if(sig!==songsSig){const curUrl=idx>=0&&songs[idx]?songs[idx].url:null;const blobs={};songs.forEach(x=>{if(x._blob)blobs[x.url]=x._blob});
-  songs=data;songs.forEach(x=>{if(blobs[x.url])x._blob=blobs[x.url]});songsSig=sig;
+  songs=data;songs.forEach(x=>{if(blobs[x.url])x._blob=blobs[x.url];
+   if(lyricOverrides[x.url]!==undefined){if(x.lyrics===lyricOverrides[x.url])delete lyricOverrides[x.url];else x.lyrics=lyricOverrides[x.url]}});songsSig=sig;
   if(curUrl){const ni=songs.findIndex(x=>x.url===curUrl);if(ni>=0)idx=ni}render();setTimeout(preloadParts,1200);if(!sharedHandled)handleSharedSong()}}catch(e){if(!songs.length)render()}}
 setInterval(()=>{if(!document.hidden)load()},20000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){updateMediaSession()}else{load();updateMediaSession()}});
@@ -216,6 +227,7 @@ function render(){
    <div class="m">${s.date||''} · ${s.style||'原创 AI 音乐'} · ▶ ${playCountOf(s)} 次播放${songs.filter(x=>x.title===s.title).length>1?' · 版本 '+(songs.slice(0,s.i+1).filter(x=>x.title===s.title).length):''}</div></div>
    <button class="heart ${favs.includes(s.title)?'on':''}" onclick="event.stopPropagation();toggleFav('${s.title.replace(/'/g,"\\'")}')">${favs.includes(s.title)?'♥':'♡'}</button>
    <button class="heart" title="重命名" onclick="event.stopPropagation();renameSong(${s.i})">✏️</button>
+   ${($('token')&&($('token').value.trim()||localStorage.getItem('gh_token')))?`<button class="heart" title="修改歌词（站主）" onclick="event.stopPropagation();openLyricEditor(${s.i})">📝</button>`:''}
    <button class="heart" title="分享这首歌" onclick="event.stopPropagation();shareSong(${s.i})">⤴</button>
    <div>${s.i===idx&&!A.paused?'⏸':'▶'}</div></div>`).join('')
   :'<div class="empty">'+(tab==='fav'?'还没有收藏，点歌曲旁的 ♡ 收藏':'歌单正在上新，敬请期待 🎧')+'</div>';
@@ -292,9 +304,13 @@ async function play(i,count=true){if(!songs[i])return;idx=i;if(count)bumpPlay(i)
  }else A.src=encodeURI(quality==='std'&&songs[i].urlStd?songs[i].urlStd:songs[i].url);
  A.play().catch(()=>msg('请点播放按钮开始播放'));render();if(quality!=='std')preloadNext();renderComments()}
 let lyricLines=[],lyricTimes=[],lyricIdx=-1;
+function refreshLyricEditBtn(){const b=$('lyricEditBtn');if(b)b.style.display=(typeof isOwner==='function'&&isOwner())?'':'none'}
 function setupLyrics(song){
  const panel=$('lyricPanel'),box=$('lyrics');
- if(!song.lyrics){panel.style.display='none';lyricLines=[];return}
+ refreshLyricEditBtn();
+ if(!song.lyrics){lyricLines=[];lyricTimes=[];
+  if(typeof isOwner==='function'&&isOwner()){panel.style.display='block';$('lyricTitle').textContent='歌词 · '+song.title;box.innerHTML='<div class="empty">暂无歌词，站主点「修改歌词」添加</div>'}
+  else panel.style.display='none';return}
  panel.style.display='block';$('lyricTitle').textContent='歌词 · '+song.title;
  lyricLines=[];lyricTimes=[];
  song.lyrics.split(/\n+/).map(x=>x.trim()).filter(Boolean).forEach(line=>{
@@ -441,6 +457,44 @@ $('speed').oninput=e=>{A.preservesPitch=true;A.playbackRate=e.target.value/100;$
 applyPreset(curPreset);
 function openSheet(){$('sheet').classList.add('open')}
 function closeSheet(){$('sheet').classList.remove('open')}
+/* ===== 站主歌词在线修改器 ===== */
+let editLyricIdx=-1;
+function openLyricEditor(i){
+ if(typeof isOwner==='function'&&!isOwner()){msg('只有站主填令牌后才能修改歌词');return}
+ if(i<0||!songs[i]){msg('先播放一首歌，再修改它的歌词');return}
+ editLyricIdx=i;
+ $('lyricPanel').style.display='block';
+ $('lyricTitle').textContent='歌词 · '+songs[i].title;
+ $('lyricText').value=songs[i].lyrics||'';
+ $('lyricToken').value=$('token').value.trim()||localStorage.getItem('gh_token')||'';
+ $('lyricMsg').textContent='正在修改《'+songs[i].title+'》的歌词';
+ $('lyricEditor').style.display='block';
+ $('lyricEditor').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function closeLyricEditor(){$('lyricEditor').style.display='none';editLyricIdx=-1}
+async function saveLyrics(){
+ const i=editLyricIdx>=0?editLyricIdx:idx;
+ if(i<0||!songs[i]){$('lyricMsg').textContent='先播放一首歌';return}
+ const token=$('lyricToken').value.trim()||$('token').value.trim()||localStorage.getItem('gh_token')||'';
+ if(!token){$('lyricMsg').textContent='需要站主令牌才能保存同步，访客无编辑权限';return}
+ const lyrics=$('lyricText').value.replace(/\r\n/g,'\n').trim();
+ $('lyricMsg').textContent='正在同步歌词到网站…';
+ try{
+  const j=await gh('songs.json',token,'GET');
+  const cur=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))));
+  const item=cur.find(x=>x.url===songs[i].url)||cur[i];
+  if(!item)throw new Error('歌单里找不到这首歌');
+  item.lyrics=lyrics;
+  await gh('songs.json',token,'PUT',{message:'Update lyrics: '+songs[i].title,sha:j.sha,
+   content:btoa(unescape(encodeURIComponent(JSON.stringify(cur,null,2))))});
+  localStorage.setItem('gh_token',token);$('token').value=token;
+  songs[i].lyrics=lyrics;lyricOverrides[songs[i].url]=lyrics;
+  if(idx===i)setupLyrics(songs[i]);render();
+  $('lyricMsg').textContent='✅ 歌词已保存同步，准确歌词立即显示；约1分钟后所有人刷新可见';
+  refreshLyricEditBtn();renderComments();
+  setTimeout(()=>{$('lyricEditor').style.display='none'},1600);
+ }catch(e){$('lyricMsg').textContent='保存失败：'+e.message+'（令牌无效或无权限，访客不能修改）'}
+}
 /* ===== 在线重命名 ===== */
 async function renameSong(i){
  const old=songs[i].title;
@@ -646,7 +700,7 @@ async function postComment(){
  }else $('cmtMsg').textContent='留言成功（保存在本机）';
 }
 $('cmtName').value=localStorage.getItem('cmtName')||'';
-$('token').addEventListener('input',renderComments);
+$('token').addEventListener('input',()=>{renderComments();refreshLyricEditBtn()});
 loadComments();
 /* ===== 12 歌词海报 ===== */
 let posterBlob=null;
