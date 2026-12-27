@@ -13,40 +13,40 @@
 <link rel="apple-touch-icon" href="icon.svg">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f5f5;color:#222;padding-bottom:150px}
-header{background:#fff;padding:14px 16px 0;position:sticky;top:0;z-index:20;box-shadow:0 1px 6px #0001}
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(165deg,#fff1f1 0%,#fff6e0 22%,#f0fbe9 45%,#e8f6ff 68%,#f1eaff 88%,#ffeef7 100%);background-attachment:fixed;color:#222;padding-bottom:150px}
+header{background:linear-gradient(90deg,#fff5f5ee,#fff9e8ee,#f2fbee,#eef7ffee,#f5f0ffee);backdrop-filter:blur(8px);padding:14px 16px 0;position:sticky;top:0;z-index:20;box-shadow:0 1px 6px #0001;border-bottom:3px solid transparent;border-image:linear-gradient(90deg,#ff5f6d,#ffb020,#7ed957,#2ec4b6,#4a90e2,#9b5de5) 1}
 .top{display:flex;align-items:center;gap:10px}
-.logo{width:40px;height:40px;border-radius:50%;background:#d33a31;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
-h1{font-size:19px;margin:0;flex:1}.sub{color:#888;font-size:12px;margin-top:2px}
-.sharebtn{background:#d33a31;color:#fff;border:0;border-radius:999px;padding:9px 16px;font-size:14px;box-shadow:0 4px 14px #d33a3155}
-.search{margin-top:12px;background:#f2f2f2;border-radius:999px;padding:10px 16px;color:#333;font-size:14px;width:100%;border:0;outline:0}
+.logo{width:40px;height:40px;border-radius:50%;background:conic-gradient(from 210deg,#ff5f6d,#ffb020,#7ed957,#2ec4b6,#4a90e2,#9b5de5,#ff5f6d);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+h1{font-size:19px;margin:0;flex:1;background:linear-gradient(90deg,#e63b2e,#f08a00,#3d9b35,#1287a8,#5b4bc4,#b03a8c);-webkit-background-clip:text;background-clip:text;color:transparent}.sub{color:#888;font-size:12px;margin-top:2px}
+.sharebtn{background:linear-gradient(90deg,#ff5f6d,#ff8a3d,#ffb020);color:#fff;border:0;border-radius:999px;padding:9px 16px;font-size:14px;box-shadow:0 4px 14px #d33a3155}
+.search{margin-top:12px;background:#ffffffcc;border:1px solid #e8e0f0;border-radius:999px;padding:10px 16px;color:#333;font-size:14px;width:100%;outline:0}
 .tabs{display:flex;gap:26px;margin-top:12px;font-size:16px}
 .tabs span{padding-bottom:8px;color:#666;cursor:pointer}
-.tabs span.on{color:#d33a31;font-weight:700;border-bottom:3px solid #d33a31}
-.hero{margin:14px;border-radius:18px;padding:20px;color:#fff;background:linear-gradient(135deg,#1d3b2a,#d33a31);display:flex;gap:16px;align-items:center}
+.tabs span.on{color:#d33a31;font-weight:700;border-bottom:3px solid transparent;border-image:linear-gradient(90deg,#ff5f6d,#ffb020,#7ed957,#2ec4b6,#4a90e2,#9b5de5) 1}
+.hero{margin:14px;border-radius:18px;padding:20px;color:#fff;background:linear-gradient(120deg,#e63b2e,#f2762e 22%,#e8a812 40%,#4caf50 58%,#1299b8 76%,#5b4bc4 92%,#9b3d9e);text-shadow:0 1px 4px #0006;box-shadow:0 8px 24px #9b5de533;display:flex;gap:16px;align-items:center}
 .heroCover{width:92px;height:92px;border-radius:14px;background:#0003;display:flex;align-items:center;justify-content:center;font-size:44px;flex:none;border:1px solid #fff4}
 .hero h2{margin:2px 0 6px;font-size:22px}.hero .meta{opacity:.85;font-size:13px;line-height:1.6}
-.btn{background:#d33a31;color:#fff;border:0;border-radius:999px;padding:11px 22px;font-size:15px}
+.btn{background:linear-gradient(90deg,#ff5f6d,#ff8a3d);box-shadow:0 4px 14px #ff8a3d44;color:#fff;border:0;border-radius:999px;padding:11px 22px;font-size:15px}
 .btnW{background:#fff;color:#d33a31;border:0;border-radius:999px;padding:11px 20px;font-size:15px}
 .btn2{background:#fff;color:#d33a31;border:1px solid #d33a31;border-radius:999px;padding:10px 18px;font-size:14px}
 .actions{display:flex;gap:10px;margin:0 14px 12px;flex-wrap:wrap}
-.list{background:#fff;margin:0 14px;border-radius:16px;overflow:hidden}
+.list{background:#ffffffE8;margin:0 14px;border-radius:16px;overflow:hidden;box-shadow:0 6px 24px #5b4bc41a}
 .listHead{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #f0f0f0}
-.listHead .pa{width:34px;height:34px;border-radius:50%;background:#d33a31;color:#fff;border:0;font-size:14px}
+.listHead .pa{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#ff5f6d,#ffb020);color:#fff;border:0;font-size:14px}
 .song{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #f5f5f5;cursor:pointer}
 .song.playing{background:#fdf0ef}.song.playing .t{color:#d33a31}
 .cover{width:50px;height:50px;border-radius:10px;color:#fff;display:flex;align-items:center;justify-content:center;font-size:23px;flex:none}
 .song .t{font-size:16px}.song .m{color:#999;font-size:12px;margin-top:3px}.num{color:#bbb;width:20px;text-align:center;flex:none}
 .heart{font-size:19px;color:#ccc;background:none;border:0;padding:6px}.heart.on{color:#d33a31}
 .song.shared{outline:2px solid #d33a31;outline-offset:-2px;background:#fdf0ef}
-#shareBanner{display:none;margin:0 14px 12px;background:linear-gradient(135deg,#d33a31,#ff8a3d);color:#fff;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.6}
+#shareBanner{display:none;margin:0 14px 12px;background:linear-gradient(120deg,#e63b2e,#f2762e,#e8a812,#4caf50,#1299b8,#5b4bc4);color:#fff;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.6}
 #shareBanner button{background:#fff;color:#d33a31;border:0;border-radius:999px;padding:9px 20px;font-size:15px;font-weight:700;margin-top:8px}
-.panel{background:#fff;margin:14px;border-radius:16px;padding:16px}.panel h3{margin:0 0 8px}.panel p{color:#666;font-size:13px;line-height:1.6}
+.panel{background:#ffffffE8;margin:14px;border-radius:16px;padding:16px;box-shadow:0 6px 24px #5b4bc41a;border-top:3px solid transparent;border-image:linear-gradient(90deg,#ff5f6d,#ffb020,#7ed957,#2ec4b6,#4a90e2,#9b5de5) 1}.panel h3{margin:0 0 8px}.panel p{color:#666;font-size:13px;line-height:1.6}
 .panel input[type=password]{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin:6px 0}
 #msg{color:#d33a31;font-size:13px;min-height:18px}.empty{padding:28px;text-align:center;color:#999}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .chip{border:1px solid #e5e5e5;background:#fafafa;border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer}
-.chip.on{background:#d33a31;color:#fff;border-color:#d33a31}
+.chip.on{background:linear-gradient(90deg,#ff5f6d,#ff8a3d,#ffb020);color:#fff;border-color:transparent}
 .eqrow{display:flex;align-items:center;gap:8px;font-size:12px;color:#888;margin:4px 0}
 .eqrow input{flex:1;accent-color:#d33a31}
 .lyrics{line-height:1.9;color:#999;font-size:15px;max-height:320px;overflow:auto;text-align:center;padding:10px 4px;scroll-behavior:smooth}
@@ -55,16 +55,16 @@ h1{font-size:19px;margin:0;flex:1}.sub{color:#888;font-size:12px;margin-top:2px}
 .lyric-line.on::after{content:"";display:block;height:3px;width:72%;max-width:420px;margin:5px auto 1px;border-radius:3px;background:repeating-linear-gradient(90deg,#d33a31 0 14px,transparent 14px 22px,#ff8a3d 22px 36px,transparent 36px 44px,#ffb020 44px 58px,transparent 58px 66px);background-size:66px 3px;animation:lyricDash 1.2s linear infinite}
 @keyframes lyricDash{from{background-position:0 0}to{background-position:66px 0}}
 .dupbadge{font-size:11px;color:#fff;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
-.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -2px 14px #0002;z-index:30;padding:8px 14px calc(8px + env(safe-area-inset-bottom))}
+.bar{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(90deg,#fff5f5f2,#fff9e8f2,#f2fbeef2,#eef7fff2,#f5f0fff2);backdrop-filter:blur(8px);box-shadow:0 -2px 14px #0002;z-index:30;padding:8px 14px calc(8px + env(safe-area-inset-bottom))}
 .progress{height:3px;background:#eee;border-radius:2px;margin:-8px -14px 8px;cursor:pointer}
-.progress i{display:block;height:100%;background:#d33a31;width:0;border-radius:2px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#ff5f6d,#ffb020,#7ed957,#2ec4b6,#4a90e2,#9b5de5);width:0;border-radius:2px}
 .barRow{display:flex;align-items:center;gap:12px}
 .spin{width:46px;height:46px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none;border:6px solid #222}
 .spinning{animation:rot 8s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
 .now{flex:1;min-width:0}.now .t{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .now .m{font-size:12px;color:#999;margin-top:2px}
 .icobtn{background:none;border:0;font-size:19px;padding:6px;color:#555}
-.play{width:46px;height:46px;border-radius:50%;background:#d33a31;color:#fff;border:0;font-size:18px;flex:none}
+.play{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#ff5f6d,#ff8a3d,#ffb020);box-shadow:0 4px 14px #ff8a3d55;color:#fff;border:0;font-size:18px;flex:none}
 .seekrow{display:flex;align-items:center;gap:10px;font-size:12px;color:#999;margin-top:6px}
 .seekrow input{flex:1;accent-color:#d33a31}
 .sheet{position:fixed;inset:0;background:#0007;z-index:40;display:none}
@@ -80,7 +80,12 @@ h1{font-size:19px;margin:0;flex:1}.sub{color:#888;font-size:12px;margin-top:2px}
 .cmt .when{font-size:11px;color:#bbb;margin-left:8px}.cmt .txt{font-size:14px;line-height:1.6;margin-top:3px;word-break:break-word}
 .cmtAdmin{display:none;gap:8px;align-items:center;flex-wrap:wrap;background:#fff5f5;border:1px solid #ffd9d6;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13px}.cmtAdmin button{border:1px solid #d33a31;background:#fff;color:#d33a31;border-radius:999px;padding:4px 12px;font-size:13px}.cmt .ops{margin-left:8px}.cmt .ops button{border:1px solid #ddd;background:#fff;color:#888;border-radius:999px;padding:1px 9px;font-size:11px;margin-left:5px}.cmt.hiddenC{opacity:.45}.cmt .badge{background:#999;color:#fff;border-radius:4px;font-size:10px;padding:1px 5px;margin-left:6px}
 .cmtForm{display:flex;gap:8px;margin-top:12px}.cmtForm input{flex:1;padding:10px;border:1px solid #ddd;border-radius:10px;min-width:0}
-#installBar{display:none;margin:0 14px 12px;background:linear-gradient(135deg,#fff3e0,#ffe0e0);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.7;color:#555}
+#installBar{display:none;margin:0 14px 12px;background:linear-gradient(120deg,#ffe3e3,#fff3d6,#e2f7dc,#dcf2ff,#e9e2ff);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.7;color:#555}
+.song{border-left:5px solid var(--heat,#9b5de5);background:linear-gradient(90deg,var(--heatBg,#f5f0ff),transparent 72%)}
+.song.playing{background:linear-gradient(90deg,var(--heatBg,#fdf0ef),#ffffff88 80%);box-shadow:inset 0 0 0 1px var(--heat,#d33a31)}
+.heatbar{height:4px;border-radius:3px;background:#00000010;margin-top:6px;overflow:hidden;max-width:220px}
+.heatbar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#9b5de5,#4a90e2,#2ec4b6,#7ed957,#ffb020,#ff8a3d,#ff5f6d);background-size:220px 100%}
+.heatTag{font-weight:700}
 #posterWrap{display:none;text-align:center;margin-top:12px}#posterWrap img{max-width:100%;border-radius:14px;box-shadow:0 6px 24px #0003}
 </style></head><body>
 <header>
@@ -113,7 +118,7 @@ h1{font-size:19px;margin:0;flex:1}.sub{color:#888;font-size:12px;margin-top:2px}
 <div class="list"><div class="listHead"><button class="pa" onclick="playAll()">▶</button>
 <b id="listTitle">播放全部</b><span style="color:#999" id="listCount"></span>
 <button class="btn2" id="sortBtn" style="margin-left:auto;padding:4px 10px;font-size:12px" onclick="cycleSort()">排序：播放量</button></div>
-<div id="list"><div class="empty">加载歌单…</div></div></div>
+<div style="padding:8px 16px 2px;font-size:11px;color:#999">🌈 热度色彩：<span style="color:#e63b2e;font-weight:700">红橙金 = 播放多</span> → <span style="color:#3d9b35">绿</span> → <span style="color:#1287a8">青蓝</span> → <span style="color:#7a4bc4;font-weight:700">紫 = 播放少</span></div><div id="list"><div class="empty">加载歌单…</div></div></div>
 
 <div class="panel" id="lyricPanel" style="display:none"><h3 id="lyricTitle">歌词</h3>
 <p style="margin:0 0 6px">逐字同步中 · 点任意一句歌词可生成海报分享</p>
@@ -199,6 +204,18 @@ const A=document.getElementById('audio'),$=id=>document.getElementById(id);
 const fmt=s=>isNaN(s)?'0:00':Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const COLORS=['#1d3b2a','#8a5a12','#234','#5b2a6e','#7a1f1f','#14532d','#334155'];
 const color=i=>COLORS[i%COLORS.length];
+/* 热度着色：播放越多越暖越浓（红橙金），越少越冷（青蓝紫），彩虹过渡 */
+function heatOf(song,rank,total){
+ const max=Math.max(0,...songs.map(x=>playCountOf(x)));
+ if(max>0)return Math.sqrt(playCountOf(song)/max);
+ return total>1?1-rank/(total-1)*0.85:0.5; /* 无播放数据时按排序位置过渡 */
+}
+function heatHue(h){ /* 0=紫265 → 1=红5，途经蓝青绿黄橙 */
+ const stops=[[0,265],[.25,215],[.45,175],[.62,130],[.78,52],[.9,30],[1,5]];
+ for(let k=1;k<stops.length;k++){if(h<=stops[k][0]){const[a,ha]=stops[k-1],[b,hb]=stops[k];
+  return ha+(hb-ha)*(h-a)/(b-a)}}return 5}
+const heatColor=(h,l)=>`hsl(${heatHue(h).toFixed(0)} ${(45+h*50).toFixed(0)}% ${l||45}%)`;
+const heatGrad=h=>`linear-gradient(135deg,${heatColor(Math.min(1,h+.18),52)},${heatColor(h,42)})`;
 let songsSig='';const lyricOverrides={};
 async function load(){try{const r=await fetch('songs.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const data=await r.json();const sig=JSON.stringify(data);
  if(sig!==songsSig){const curUrl=idx>=0&&songs[idx]?songs[idx].url:null;const blobs={};songs.forEach(x=>{if(x._blob)blobs[x.url]=x._blob});
@@ -220,16 +237,17 @@ function render(){
  const newest=songs.length?songs[sortedIdx().slice().sort((a,b)=>String(songs[b].date||'').localeCompare(String(songs[a].date||''))||a-b)[0]]:null;
  if(newest){$('heroTitle').textContent=newest.title;$('heroCover').textContent=(newest.title||'♪')[0];
   $('heroMeta').textContent=(newest.date||'')+' · 原创 AI 音乐';}
- $('list').innerHTML=shown.length?shown.map((s,rank)=>
-  `<div class="song ${s.i===idx?'playing':''} ${s.i===sharedIdx?'shared':''}" id="songRow${s.i}" onclick="play(${s.i})"><div class="num">${rank+1}</div>
-   <div class="cover" style="background:${color(s.i)}">${(s.title||'歌')[0]}</div>
-   <div style="flex:1;min-width:0"><div class="t" style="${songs.filter(x=>x.title===s.title).length>1?'color:'+color(s.i)+';font-weight:700':''}">${s.title}${songs.filter(x=>x.title===s.title).length>1?'<span class="dupbadge" style="background:'+color(s.i)+'">版本 '+(songs.slice(0,s.i+1).filter(x=>x.title===s.title).length)+'</span>':''}</div>
-   <div class="m">${s.date||''} · ${s.style||'原创 AI 音乐'} · ▶ ${playCountOf(s)} 次播放${songs.filter(x=>x.title===s.title).length>1?' · 版本 '+(songs.slice(0,s.i+1).filter(x=>x.title===s.title).length):''}</div></div>
+ $('list').innerHTML=shown.length?shown.map((s,rank)=>{const h=heatOf(s,rank,shown.length),hc=heatColor(h,42);
+  return `<div class="song ${s.i===idx?'playing':''} ${s.i===sharedIdx?'shared':''}" id="songRow${s.i}" style="--heat:${hc};--heatBg:${heatColor(h,94)}" onclick="play(${s.i})"><div class="num" style="color:${hc};font-weight:700">${rank+1}</div>
+   <div class="cover" style="background:${heatGrad(h)};box-shadow:0 4px 12px ${heatColor(h,70)}">${(s.title||'歌')[0]}</div>
+   <div style="flex:1;min-width:0"><div class="t" style="color:${heatColor(h,34)};font-weight:${h>.55?700:600}">${h>.75?'🔥 ':''}${s.title}${songs.filter(x=>x.title===s.title).length>1?'<span class="dupbadge" style="background:'+color(s.i)+'">版本 '+(songs.slice(0,s.i+1).filter(x=>x.title===s.title).length)+'</span>':''}</div>
+   <div class="m">${s.date||''} · ${s.style||'原创 AI 音乐'} · <span class="heatTag" style="color:${hc}">▶ ${playCountOf(s)} 次播放</span>${songs.filter(x=>x.title===s.title).length>1?' · 版本 '+(songs.slice(0,s.i+1).filter(x=>x.title===s.title).length):''}</div>
+   <div class="heatbar"><i style="width:${Math.max(6,Math.round(h*100))}%"></i></div></div>
    <button class="heart ${favs.includes(s.title)?'on':''}" onclick="event.stopPropagation();toggleFav('${s.title.replace(/'/g,"\\'")}')">${favs.includes(s.title)?'♥':'♡'}</button>
    <button class="heart" title="重命名" onclick="event.stopPropagation();renameSong(${s.i})">✏️</button>
    ${($('token')&&($('token').value.trim()||localStorage.getItem('gh_token')))?`<button class="heart" title="修改歌词（站主）" onclick="event.stopPropagation();openLyricEditor(${s.i})">📝</button>`:''}
    <button class="heart" title="分享这首歌" onclick="event.stopPropagation();shareSong(${s.i})">⤴</button>
-   <div>${s.i===idx&&!A.paused?'⏸':'▶'}</div></div>`).join('')
+   <div style="color:${hc}">${s.i===idx&&!A.paused?'⏸':'▶'}</div></div>`}).join('')
   :'<div class="empty">'+(tab==='fav'?'还没有收藏，点歌曲旁的 ♡ 收藏':'歌单正在上新，敬请期待 🎧')+'</div>';
 }
 $('q').oninput=render;
@@ -238,7 +256,7 @@ function toggleFav(t){favs=favs.includes(t)?favs.filter(x=>x!==t):[...favs,t];
 
 /* ===== 后台播放：Media Session（锁屏/车载蓝牙控制） ===== */
 function artworkURI(song,i){
- const c=color(i>=0?i:0),ch=((song&&song.title)||'♪')[0];
+ const c=(song?heatColor(heatOf(song,0,songs.length),45):'#d33a31'),ch=((song&&song.title)||'♪')[0];
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="#d33a31"/></linearGradient></defs><rect width="512" height="512" fill="url(#g)"/><circle cx="256" cy="256" r="150" fill="none" stroke="#ffffff55" stroke-width="10"/><text x="256" y="300" font-size="150" text-anchor="middle" fill="#fff" font-family="sans-serif">${ch}</text></svg>`;
  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
 }
@@ -295,7 +313,7 @@ function preloadNext(){
 }
 async function play(i,count=true){if(!songs[i])return;idx=i;if(count)bumpPlay(i);try{history.replaceState(null,'',songShareUrl(i))}catch(e){}if(curPreset!=='原声'||curAmb!=='无')initAudio();
  $('now').textContent=songs[i].title;$('nowMeta').textContent=(songs[i].style||'原创 AI 音乐')+' · '+modeName();
- const sc=$('spinCover');sc.textContent=(songs[i].title||'♪')[0];sc.style.background=color(i);
+ const sc=$('spinCover');sc.textContent=(songs[i].title||'♪')[0];sc.style.background=heatGrad(heatOf(songs[i],0,songs.length));
  setupLyrics(songs[i]);updateMediaSession();
  if(songs[i].parts){
   if(!songs[i]._blob){msg('正在加载 '+songs[i].title+' …');
