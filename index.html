@@ -112,7 +112,7 @@ h1{font-size:19px;margin:0;flex:1}.sub{color:#888;font-size:12px;margin-top:2px}
 <button class="icobtn" onclick="openSheet()">🎚</button></div>
 <div class="seekrow"><span id="cur">0:00</span><input type="range" id="seek" value="0" min="0" max="100"><span id="dur">0:00</span></div>
 </div>
-<audio id="audio" crossorigin="anonymous"></audio>
+<audio id="audio" crossorigin="anonymous" preload="auto"></audio>
 <script>
 const OWNER='liuzk2999-bit',REPO='liuzk2999-bit.github.io';
 let songs=[],idx=-1,tab='all',mode=localStorage.getItem('mode')||'seq';
@@ -145,7 +145,7 @@ function render(){
 $('q').oninput=render;
 function toggleFav(t){favs=favs.includes(t)?favs.filter(x=>x!==t):[...favs,t];
  localStorage.setItem('favs',JSON.stringify(favs));render()}
-async function play(i){if(!songs[i])return;idx=i;initAudio();
+async function play(i){if(!songs[i])return;idx=i;if(curPreset!=='原声'||curAmb!=='无')initAudio();
  $('now').textContent=songs[i].title;$('nowMeta').textContent=(songs[i].style||'原创 AI 音乐')+' · '+modeName();
  const sc=$('spinCover');sc.textContent=(songs[i].title||'♪')[0];sc.style.background=color(i);
  if(songs[i].lyrics){$('lyricPanel').style.display='block';$('lyrics').textContent=songs[i].lyrics}
@@ -184,21 +184,28 @@ function shareSite(){const u=location.href.split('?')[0];
  else navigator.clipboard.writeText(u).then(()=>msg('链接已复制，发到微信即可'))}
 function msg(t){$('msg').textContent=t}
 function localPlay(){const f=$('file').files[0];if(!f)return msg('先选择音频文件');
- initAudio();A.src=URL.createObjectURL(f);A.play();$('now').textContent='本地试听：'+f.name}
+ A.src=URL.createObjectURL(f);A.play();$('now').textContent='本地试听：'+f.name}
 /* ===== 音效：16 预设 + 环境音 + 均衡器 + 混响 ===== */
 const PRESETS={'原声':[0,0,0,0,0],'重低音':[9,5,0,-1,0],'人声增强':[-2,1,5,4,1],'明亮通透':[0,0,2,5,7],
 '流行':[4,2,-1,3,4],'摇滚':[6,3,-2,3,6],'爵士':[4,3,1,2,3],'古典':[3,2,0,2,4],
 '录音棚':[2,1,1,2,2],'演唱会':[5,3,0,3,5],'空灵梦幻':[2,0,1,4,6],'黑胶复古':[5,4,0,-3,-6],
 '夜店派对':[10,6,-1,2,5],'影院':[7,4,0,2,4],'轻柔舒缓':[3,2,0,-2,-3],'车载':[6,4,2,2,3]};
 const AMBIENTS=['无','雨声','海浪','篝火','森林鸟鸣','夏夜虫鸣','山间风声','咖啡馆','黑胶噪点'];
-let ctx,filters,wet,ambGain,ambNodes=[],curPreset=localStorage.getItem('preset')||'原声',curAmb='无';
+let ctx,filters,wet,ambGain,ambNodes=[],dryGain,fxGain,eqFlat=true,reverbAmt=0,curPreset=(localStorage.getItem('presetV2')?localStorage.getItem('preset'):'原声')||'原声',curAmb='无';
 function initAudio(){if(ctx){ctx.resume();return}
  try{ctx=new(window.AudioContext||window.webkitAudioContext)();
  const src=ctx.createMediaElementSource(A);
+ dryGain=ctx.createGain();fxGain=ctx.createGain();
+ const limiter=ctx.createDynamicsCompressor();
+ limiter.threshold.value=-3;limiter.knee.value=0;limiter.ratio.value=20;
+ limiter.attack.value=.002;limiter.release.value=.2;
+ src.connect(dryGain);dryGain.connect(ctx.destination);
  filters=[100,400,1000,4000,10000].map(f=>{const b=ctx.createBiquadFilter();
-  b.type='peaking';b.frequency.value=f;b.Q.value=1;return b});
+  b.type='peaking';b.frequency.value=f;b.Q.value=.9;return b});
  src.connect(filters[0]);for(let i=0;i<4;i++)filters[i].connect(filters[i+1]);
- filters[4].connect(ctx.destination);
+ const makeup=ctx.createGain();makeup.gain.value=.85;
+ filters[4].connect(makeup);makeup.connect(limiter);limiter.connect(fxGain);
+ fxGain.connect(ctx.destination);
  const conv=ctx.createConvolver();const len=ctx.sampleRate*2.2;
  const buf=ctx.createBuffer(2,len,ctx.sampleRate);
  for(let c=0;c<2;c++){const d=buf.getChannelData(c);
@@ -207,11 +214,14 @@ function initAudio(){if(ctx){ctx.resume();return}
  filters[4].connect(conv);conv.connect(wet);wet.connect(ctx.destination);
  ambGain=ctx.createGain();ambGain.gain.value=.35;ambGain.connect(ctx.destination);
  applyPreset(curPreset)}catch(e){}}
-function applyPreset(name){curPreset=name;localStorage.setItem('preset',name);
+function updateRouting(){if(!ctx)return;
+ const pure=eqFlat&&reverbAmt===0;
+ dryGain.gain.value=pure?1:0;fxGain.gain.value=pure?0:1}
+function applyPreset(name){curPreset=name;localStorage.setItem('preset',name);localStorage.setItem('presetV2','1');updateRouting();
  document.querySelectorAll('#presets .chip').forEach(c=>c.classList.toggle('on',c.textContent===name));
  $('fxNow').textContent=name+(curAmb!=='无'?' + '+curAmb:'');
  const g=PRESETS[name]||PRESETS['原声'];
- if(filters)g.forEach((v,i)=>filters[i].gain.value=v);
+ eqFlat=g.every(v=>v===0);if(filters)g.forEach((v,i)=>filters[i].gain.value=v*.7);
  document.querySelectorAll('#eqSliders input').forEach((s,i)=>s.value=g[i])}
 function noiseBuffer(){const len=ctx.sampleRate*3;const buf=ctx.createBuffer(1,len,ctx.sampleRate);
  const d=buf.getChannelData(0);let last=0;
@@ -233,9 +243,9 @@ function setAmbient(name){curAmb=name;
 $('presets').innerHTML=Object.keys(PRESETS).map(n=>`<span class="chip" onclick="initAudio();applyPreset('${n}')">${n}</span>`).join('');
 $('ambients').innerHTML=AMBIENTS.map(n=>`<span class="chip ${n==='无'?'on':''}" onclick="initAudio();setAmbient('${n}')">${n}</span>`).join('');
 $('eqSliders').innerHTML=['低频','中低','中频','中高','高频'].map((n,i)=>
- `<div class="eqrow"><span>${n}</span><input type="range" min="-12" max="12" value="0" oninput="initAudio();if(filters)filters[${i}].gain.value=this.value"></div>`).join('');
+ `<div class="eqrow"><span>${n}</span><input type="range" min="-12" max="12" value="0" oninput="initAudio();eqFlat=false;if(filters)filters[${i}].gain.value=this.value*.7;updateRouting()"></div>`).join('');
 $('ambVol').oninput=e=>{if(ambGain)ambGain.gain.value=e.target.value/100};
-$('reverb').oninput=e=>{initAudio();if(wet)wet.gain.value=e.target.value/100*.8};
+$('reverb').oninput=e=>{initAudio();if(wet)reverbAmt=e.target.value/100;wet.gain.value=reverbAmt*.5;updateRouting()};
 $('speed').oninput=e=>{A.playbackRate=e.target.value/100;$('speedV').textContent=(e.target.value/100).toFixed(1)+'x'};
 applyPreset(curPreset);
 function openSheet(){$('sheet').classList.add('open')}
