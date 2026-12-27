@@ -7,10 +7,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="原创音乐空间"><meta name="application-name" content="Zack的原创音乐空间">
+<meta name="apple-mobile-web-app-title" content="Zack的原创音乐空间"><meta name="application-name" content="Zack的原创音乐空间">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(165deg,#fff1f1 0%,#fff6e0 22%,#f0fbe9 45%,#e8f6ff 68%,#f1eaff 88%,#ffeef7 100%);background-attachment:fixed;color:#222;padding-bottom:150px}
@@ -80,6 +80,10 @@ h1{font-size:19px;margin:0;flex:1;background:linear-gradient(90deg,#e63b2e,#f08a
 .cmt .when{font-size:11px;color:#bbb;margin-left:8px}.cmt .txt{font-size:14px;line-height:1.6;margin-top:3px;word-break:break-word}
 .cmtAdmin{display:none;gap:8px;align-items:center;flex-wrap:wrap;background:#fff5f5;border:1px solid #ffd9d6;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13px}.cmtAdmin button{border:1px solid #d33a31;background:#fff;color:#d33a31;border-radius:999px;padding:4px 12px;font-size:13px}.cmt .ops{margin-left:8px}.cmt .ops button{border:1px solid #ddd;background:#fff;color:#888;border-radius:999px;padding:1px 9px;font-size:11px;margin-left:5px}.cmt.hiddenC{opacity:.45}.cmt .badge{background:#999;color:#fff;border-radius:4px;font-size:10px;padding:1px 5px;margin-left:6px}
 .cmtForm{display:flex;gap:8px;margin-top:12px}.cmtForm input{flex:1;padding:10px;border:1px solid #ddd;border-radius:10px;min-width:0}
+#installMainBtn{background:linear-gradient(90deg,#ff5f6d,#ffb020,#7ed957,#2ec4b6,#4a90e2,#9b5de5);color:#fff;border:0;border-radius:999px;padding:12px 20px;font-size:15px;font-weight:700;box-shadow:0 6px 18px #9b5de555;cursor:pointer}
+#installMainBtn:active{transform:scale(.97)}
+.installSteps{text-align:left;line-height:2;font-size:15px;color:#444}
+.installSteps b{color:#d33a31}
 #installBar{display:none;margin:0 14px 12px;background:linear-gradient(120deg,#ffe3e3,#fff3d6,#e2f7dc,#dcf2ff,#e9e2ff);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.7;color:#555}
 .song{border-left:5px solid var(--heat,#9b5de5);background:linear-gradient(90deg,var(--heatBg,#f5f0ff),transparent 72%)}
 .song.playing{background:linear-gradient(90deg,var(--heatBg,#fdf0ef),#ffffff88 80%);box-shadow:inset 0 0 0 1px var(--heat,#d33a31)}
@@ -102,11 +106,12 @@ h1{font-size:19px;margin:0;flex:1;background:linear-gradient(90deg,#e63b2e,#f08a
 <div><div style="opacity:.8;font-size:12px">最新上传</div><h2 id="heroTitle">Zack的原创音乐空间</h2>
 <div class="meta" id="heroMeta">免登录 · 点开即听 · 微信可分享</div></div></div>
 
-<div id="installBar"><b>📱 添加到主屏幕</b>，像 App 一样打开，后台/车载播放更稳定。<span id="installHow"></span>
-<div style="margin-top:8px;display:flex;gap:8px"><button class="btn" id="installBtn" onclick="doInstall()">添加到主屏幕</button>
+<div id="installBar"><b>📱 一键添加到主屏幕</b>，桌面生成「Zack的原创音乐空间」彩虹图标，像 App 一样打开，后台/车载播放更稳定。<span id="installHow"></span>
+<div style="margin-top:8px;display:flex;gap:8px"><button class="btn" id="installBtn" onclick="oneClickInstall()">📲 一键添加到主屏幕</button>
 <button class="btn2" onclick="dismissInstall()">以后再说</button></div></div>
 <div id="shareBanner"></div>
 <div class="actions">
+<button id="installMainBtn" onclick="oneClickInstall()">📲 一键添加到主屏幕</button>
 <button class="btn" onclick="playAll()">▶ 播放全部</button>
 <button class="btn2" onclick="openSheet()">🎚 音效</button>
 <button class="btn2" onclick="shareSite()">分享</button>
@@ -155,6 +160,14 @@ h1{font-size:19px;margin:0;flex:1;background:linear-gradient(90deg,#e63b2e,#f08a
 <div id="msg"></div></div>
 
 <button class="uploadFab" title="站主上传" aria-label="站主上传" onclick="toggleUpload()"></button>
+<div class="sheet" id="installSheet"><div class="sheetBox" style="text-align:center">
+<img src="icon-192.png" onerror="this.src='icon.svg'" alt="Zack的原创音乐空间" style="width:88px;height:88px;border-radius:22px;box-shadow:0 8px 24px #9b5de555">
+<h3 style="margin-top:10px">Zack的原创音乐空间</h3>
+<div class="hint">把彩虹图标放到手机主屏幕，点开即听</div>
+<div class="installSteps" id="installSteps"></div>
+<p><button class="btn" id="installSheetBtn" onclick="oneClickInstall(true)">📲 现在添加</button>
+<button class="btn2" onclick="document.getElementById('installSheet').classList.remove('open')">关闭</button></p>
+</div></div>
 <div class="sheet" id="sheet" onclick="if(event.target===this)closeSheet()">
 <div class="sheetBox"><h3>音效</h3><div class="hint" id="fxNow">原声</div>
 <h4>预设音效</h4><div class="chips" id="presets"></div>
@@ -566,21 +579,38 @@ async function publish(){
 $('token').value=localStorage.getItem('gh_token')||'';
 /* ===== 逐字歌词平滑刷新 ===== */
 function karaokeLoop(){if(!A.paused){syncLyrics();requestAnimationFrame(karaokeLoop)}}
-/* ===== 5 添加到主屏幕引导 ===== */
+/* ===== 一键添加到主屏幕 ===== */
 let deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;showInstall()});
+window.addEventListener('appinstalled',()=>{$('installBar').style.display='none';$('installSheet').classList.remove('open');const b=$('installMainBtn');if(b)b.style.display='none';msg('🎉 已添加到主屏幕，桌面点彩虹图标即可打开')});
 function isStandalone(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone}
+function isIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent)}
+function isWeChat(){return /micromessenger/i.test(navigator.userAgent)}
 function showInstall(){
- if(isStandalone()||localStorage.getItem('installDismissed'))return;
- const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
- $('installHow').textContent=ios?' iPhone：点 Safari 底部「分享」→「添加到主屏幕」。':' 点下方按钮即可安装。';
- $('installBtn').style.display=deferredPrompt?'':'none';
+ if(isStandalone()){const b=$('installMainBtn');if(b)b.style.display='none';return}
+ if(localStorage.getItem('installDismissed'))return;
+ $('installHow').textContent=isIOS()?' iPhone 点按钮看图文步骤。':' Android 点按钮一键安装。';
  $('installBar').style.display='block';
 }
-async function doInstall(){if(!deferredPrompt)return;deferredPrompt.prompt();
- const r=await deferredPrompt.userChoice;if(r.outcome==='accepted')$('installBar').style.display='none';deferredPrompt=null}
+async function oneClickInstall(fromSheet){
+ if(isStandalone()){msg('已在主屏幕 App 中打开 🎉');return}
+ if(deferredPrompt){deferredPrompt.prompt();const r=await deferredPrompt.userChoice;
+  if(r.outcome==='accepted'){$('installBar').style.display='none';$('installSheet').classList.remove('open')}
+  deferredPrompt=null;return}
+ showInstallGuide();
+}
+function showInstallGuide(){
+ let steps='';
+ if(isWeChat())steps='1️⃣ 点右上角 <b>···</b><br>2️⃣ 选 <b>在 Safari / 浏览器中打开</b><br>3️⃣ 再点本页 <b>📲 一键添加到主屏幕</b> 按提示添加';
+ else if(isIOS())steps='1️⃣ 点 Safari 底部中间的 <b>分享按钮 ⬆️</b><br>2️⃣ 向下滑动，点 <b>添加到主屏幕</b><br>3️⃣ 名称确认 <b>Zack的原创音乐空间</b>，点右上角 <b>添加</b><br>✅ 桌面出现彩虹音乐图标，点开即听';
+ else steps='1️⃣ 点浏览器右上角 <b>⋮ 菜单</b><br>2️⃣ 点 <b>安装应用</b> 或 <b>添加到主屏幕</b><br>3️⃣ 点 <b>安装 / 添加</b> 确认<br>✅ 桌面出现彩虹音乐图标，点开即听';
+ $('installSteps').innerHTML=steps;
+ $('installSheetBtn').style.display=deferredPrompt?'':'none';
+ $('installSheet').classList.add('open');
+}
 function dismissInstall(){localStorage.setItem('installDismissed','1');$('installBar').style.display='none'}
-setTimeout(showInstall,1500);
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+setTimeout(showInstall,1200);
 /* ===== 7 音质选择 ===== */
 let quality=localStorage.getItem('quality')||'high';
 function qualityLabel(){$('qualityBtn').textContent='音质：'+(quality==='high'?'高品质':'标准')}
