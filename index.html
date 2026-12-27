@@ -69,8 +69,18 @@ function render(){
   :'<div class="empty">歌单正在上新，敬请期待 🎧</div>';
 }
 document.getElementById('q').oninput=render;
-function play(i){if(!songs[i])return;idx=i;A.src=songs[i].url;A.play();
- document.getElementById('now').textContent='♪ '+songs[i].title;initEQ();}
+async function play(i){if(!songs[i])return;idx=i;
+ document.getElementById('now').textContent='♪ '+songs[i].title;initEQ();
+ if(songs[i].parts){
+  if(!songs[i]._blob){msg('正在加载 '+songs[i].title+' …');
+   let t='';for(let p=0;p<songs[i].parts;p++)
+    t+=await (await fetch(songs[i].url+String(p).padStart(2,'0'))).text();
+   const bin=atob(t.replace(/\s/g,''));const bytes=new Uint8Array(bin.length);
+   for(let j=0;j<bin.length;j++)bytes[j]=bin.charCodeAt(j);
+   songs[i]._blob=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));msg('');}
+  A.src=songs[i]._blob;
+ }else A.src=songs[i].url;
+ A.play();}
 function playAll(){if(songs.length)play(0);else msg('歌单暂无歌曲，站主上传后即可播放')}
 function toggle(){if(!A.src){playAll();return}A.paused?A.play():A.pause()}
 A.onplay=()=>pp.textContent='⏸';A.onpause=()=>pp.textContent='▶';
