@@ -288,7 +288,7 @@ const heatGrad=h=>`linear-gradient(135deg,${heatColor(Math.min(1,h+.18),52)},${h
 let songsSig='';const lyricOverrides={};
 async function load(){try{const r=await fetch('songs.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const data=await r.json();const sig=JSON.stringify(data);
  if(sig!==songsSig){const curUrl=idx>=0&&songs[idx]?songs[idx].url:null;const blobs={};songs.forEach(x=>{if(x._blob)blobs[x.url]=x._blob});
-  songs=data;songs.forEach(x=>{if(blobs[x.url])x._blob=blobs[x.url];
+  songs=data;migrateFavs();songs.forEach(x=>{if(blobs[x.url])x._blob=blobs[x.url];
    if(lyricOverrides[x.url]!==undefined){if(x.lyrics===lyricOverrides[x.url])delete lyricOverrides[x.url];else x.lyrics=lyricOverrides[x.url]}});songsSig=sig;
   if(curUrl){const ni=songs.findIndex(x=>x.url===curUrl);if(ni>=0)idx=ni}render();setTimeout(preloadParts,1200);if(!sharedHandled)handleSharedSong()}}catch(e){if(!songs.length)render()}}
 setInterval(()=>{if(!document.hidden)load()},20000);
@@ -298,7 +298,7 @@ function setTab(t){tab=t;$('tabAll').className=t==='all'?'on':'';$('tabFav').cla
 function render(){
  const q=$('q').value.trim();
  let shown=sortedIdx().map(i=>({...songs[i],i}));
- if(tab==='fav')shown=shown.filter(s=>favs.includes(s.title));
+ if(tab==='fav')shown=shown.filter(s=>favs.includes(songKey(s)));
  if(q)shown=shown.filter(s=>(s.title+(s.lyrics||'')+(s.style||'')).includes(q));
  $('count').textContent=songs.length+' 首原创 · 免登录在线播放';
  $('listCount').textContent='('+shown.length+')';
@@ -312,7 +312,7 @@ function render(){
    <div class="songInfo"><div class="t" style="color:${heatColor(h,34)};font-weight:${h>.55?700:600}">${h>.75?'🔥 ':''}${s.title}${songs.filter(x=>x.title===s.title).length>1?'<span class="dupbadge" style="background:'+color(s.i)+'">版本 '+(songs.slice(0,s.i+1).filter(x=>x.title===s.title).length)+'</span>':''}</div>
    <div class="m">${s.date||''} · ${s.style||'原创 AI 音乐'} · <span class="heatTag" style="color:${hc}">▶ ${playCountOf(s)} 次播放</span>${songs.filter(x=>x.title===s.title).length>1?' · 版本 '+(songs.slice(0,s.i+1).filter(x=>x.title===s.title).length):''}</div>
    <div class="heatbar"><i style="width:${Math.max(6,Math.round(h*100))}%"></i></div></div>
-   <button class="heart ${favs.includes(s.title)?'on':''}" onclick="event.stopPropagation();toggleFav('${s.title.replace(/'/g,"\\'")}')">${favs.includes(s.title)?'♥':'♡'}</button>
+   <button class="heart ${favs.includes(songKey(s))?'on':''}" onclick="event.stopPropagation();toggleFav(${s.i})">${favs.includes(songKey(s))?'♥':'♡'}</button>
    <button class="heart" title="重命名" onclick="event.stopPropagation();renameSong(${s.i})">✏️</button>
    ${($('token')&&($('token').value.trim()||localStorage.getItem('gh_token')))?`<button class="heart" title="修改歌词（站主）" onclick="event.stopPropagation();openLyricEditor(${s.i})">📝</button>`:''}
    <button class="heart" title="分享这首歌" onclick="event.stopPropagation();shareSong(${s.i})">⤴</button>
@@ -320,7 +320,13 @@ function render(){
   :'<div class="empty">'+(tab==='fav'?'还没有收藏，点歌曲旁的 ♡ 收藏':'歌单正在上新，敬请期待 🎧')+'</div>';
 }
 $('q').oninput=render;
-function toggleFav(t){favs=favs.includes(t)?favs.filter(x=>x!==t):[...favs,t];
+/* 收藏按歌曲唯一标识(url)区分，同名歌曲互不串扰；旧版按歌名存的收藏迁移到同名第一首 */
+function migrateFavs(){if(!songs.length)return;let changed=false;const out=[];
+ favs.forEach(f=>{if(songs.some(s=>songKey(s)===f)){if(!out.includes(f))out.push(f)}
+  else{const m=songs.find(s=>s.title===f);changed=true;if(m&&!out.includes(songKey(m)))out.push(songKey(m))}});
+ if(changed||out.length!==favs.length){favs=out;try{localStorage.setItem('favs',JSON.stringify(favs))}catch(e){}}}
+function toggleFav(i){const s=songs[i];if(!s)return;const k=songKey(s);
+ favs=favs.includes(k)?favs.filter(x=>x!==k):[...favs,k];
  localStorage.setItem('favs',JSON.stringify(favs));render()}
 
 /* ===== 后台播放：Media Session（锁屏/车载蓝牙控制） ===== */
