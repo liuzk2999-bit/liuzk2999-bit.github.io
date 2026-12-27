@@ -121,6 +121,15 @@ h1,.sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .icobtn{padding:3px;font-size:17px}.play{width:42px;height:42px}
 }
 @media(max-width:360px){.cover{width:40px;height:40px}.heart{width:23px;font-size:14px}.song{gap:4px;padding:10px 6px}}
+
+.shareGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.shareOpt{border:1px solid #e7dde2;background:linear-gradient(135deg,#f8f1f0,#f2ecdd 45%,#e6ece2);border-radius:16px;padding:16px 10px;font-size:15px;font-weight:700;color:#6b4a52;cursor:pointer;line-height:1.5}
+.shareOpt small{display:block;font-size:11px;font-weight:400;color:#999;margin-top:3px}
+.shareOpt:active{transform:scale(.97)}
+#shareGuide{display:none;background:#f8f1f0;border:1px solid #e3cfce;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.9;color:#555;text-align:left}
+#shareGuide b{color:#9e5a66}
+#sharePosterImg{display:none;width:100%;border-radius:14px;margin-top:12px;box-shadow:0 6px 24px #0003}
+.shareUrl{word-break:break-all;background:#faf7f5;border:1px solid #eee;border-radius:10px;padding:9px 11px;font-size:12px;color:#888;text-align:left}
 </style></head><body>
 <header>
 <div class="top"><div class="logo">♪</div>
@@ -134,7 +143,7 @@ h1,.sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 <div class="hero"><div class="heroCover" id="heroCover">♪</div>
 <div><div style="opacity:.8;font-size:12px">最新上传</div><h2 id="heroTitle">Zack原创音乐</h2>
-<div class="meta" id="heroMeta">免登录 · 点开即听 · 微信可分享</div></div></div>
+<div class="meta" id="heroMeta">免登录 · 点开即听 · 微信 / 朋友圈 / 各社交 App 可分享</div></div></div>
 
 <div id="installBar"><b>📱 一键添加到主屏幕</b>，桌面生成「Zack原创音乐」莫兰迪彩虹图标，像 App 一样打开，后台/车载播放更稳定。<span id="installHow"></span>
 <div style="margin-top:8px;display:flex;gap:8px"><button class="btn" id="installBtn" onclick="oneClickInstall()">📲 一键添加到主屏幕</button>
@@ -198,6 +207,22 @@ h1,.sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 <div class="installSteps" id="installSteps"></div>
 <p><button class="btn" id="installSheetBtn" onclick="oneClickInstall(true)">📲 现在添加</button>
 <button class="btn2" onclick="document.getElementById('installSheet').classList.remove('open')">关闭</button></p>
+</div></div>
+
+<div class="sheet" id="shareSheet" onclick="if(event.target===this)closeShareSheet()">
+<div class="sheetBox"><h3>⤴ 分享</h3><div class="hint" id="shareTitle">Zack原创音乐</div>
+<div class="shareGrid">
+<button class="shareOpt" onclick="shareToWeChat()">💬 微信好友 / 群聊<small>复制链接，粘贴发送</small></button>
+<button class="shareOpt" onclick="shareToMoments()">🌈 朋友圈<small>生成海报 + 复制文案</small></button>
+<button class="shareOpt" onclick="shareViaSystem()">📱 其他社交 App<small>微博 / QQ / 抖音 / 小红书…</small></button>
+<button class="shareOpt" onclick="copyShareLink()">🔗 复制链接<small>粘贴到任意平台</small></button>
+</div>
+<div class="shareUrl" id="shareUrl"></div>
+<div id="shareGuide"></div>
+<img id="sharePosterImg" alt="分享海报">
+<p id="sharePosterBtns" style="display:none;text-align:center"><button class="btn" onclick="shareSharePoster()">分享海报图片</button>
+<button class="btn2" onclick="downloadSharePoster()">保存海报</button></p>
+<p style="text-align:center"><button class="btn2" onclick="closeShareSheet()">关闭</button></p>
 </div></div>
 <div class="sheet" id="sheet" onclick="if(event.target===this)closeSheet()">
 <div class="sheetBox"><h3>音效</h3><div class="hint" id="fxNow">原声</div>
@@ -431,11 +456,64 @@ function songVersion(i){return songs.slice(0,i+1).filter(x=>x.title===songs[i].t
 function songShareUrl(i){const s=songs[i];if(!s)return location.href.split('?')[0];
  const dup=songs.filter(x=>x.title===s.title).length>1;
  return location.origin+location.pathname+'?song='+encodeURIComponent(s.title)+(dup?'&v='+songVersion(i):'')}
-function shareSong(i){const s=songs[i];if(!s)return;const u=songShareUrl(i);
- const text='《'+s.title+'》· Zack原创音乐，点开即听';
- if(navigator.share)navigator.share({title:'《'+s.title+'》',text:text,url:u}).catch(()=>{});
- else if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>msg('《'+s.title+'》链接已复制，发到微信即可'));
- else prompt('复制这首歌的链接',u)}
+let shareTarget={title:'Zack原创音乐',text:'Zack原创音乐，点开即听',url:location.href.split('?')[0],song:-1};
+let sharePosterBlob=null;
+function openShareSheet(t){shareTarget=t;$('shareTitle').textContent=t.title;$('shareUrl').textContent=t.url;
+ $('shareGuide').style.display='none';$('sharePosterImg').style.display='none';$('sharePosterBtns').style.display='none';
+ $('shareSheet').classList.add('open')}
+function closeShareSheet(){$('shareSheet').classList.remove('open')}
+function shareSong(i){const s=songs[i];if(!s)return;
+ openShareSheet({title:'《'+s.title+'》',text:'《'+s.title+'》· Zack原创音乐，点开即听',url:songShareUrl(i),song:i})}
+function isWeChat(){return /MicroMessenger/i.test(navigator.userAgent)}
+function showShareGuide(html){const g=$('shareGuide');g.innerHTML=html;g.style.display='block'}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){
+ const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();
+ let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}}
+async function copyShareLink(){const ok=await copyText(shareTarget.text+' '+shareTarget.url);
+ showShareGuide(ok?'✅ <b>链接已复制</b>，粘贴到微信、微博、QQ、抖音、小红书等任意平台即可，朋友点开免登录播放。':'请长按上方链接手动复制。')}
+async function shareToWeChat(){const ok=await copyText(shareTarget.text+' '+shareTarget.url);
+ showShareGuide((ok?'✅ <b>链接已复制</b><br>':'')+(isWeChat()
+ ?'你正在微信里打开：点右上角 <b>···</b> → <b>发送给朋友</b>，选好友或群聊即可；也可以把已复制的链接粘贴到聊天框发送。'
+ :'打开微信 → 选好友或群聊 → <b>粘贴发送</b>，朋友点开即听，免登录。'))}
+async function shareViaSystem(){
+ if(navigator.share){try{await navigator.share({title:shareTarget.title,text:shareTarget.text,url:shareTarget.url});closeShareSheet();return}catch(e){if(e&&e.name==='AbortError')return}}
+ const ok=await copyText(shareTarget.text+' '+shareTarget.url);
+ showShareGuide((ok?'✅ <b>链接已复制</b><br>':'')+'当前浏览器不支持系统分享菜单，已复制链接，粘贴到微博、QQ、抖音、小红书等 App 即可。在手机 Safari / Chrome 打开时，点这里会弹出系统分享菜单，可选已安装的社交 App。')}
+async function shareToMoments(){
+ const ok=await copyText(shareTarget.text+'\n'+shareTarget.url);
+ makeSharePoster();
+ showShareGuide((ok?'✅ <b>朋友圈文案+链接已复制</b><br>':'')+(isWeChat()
+  ?'你正在微信里打开：点右上角 <b>···</b> → <b>分享到朋友圈</b> 可直接转发链接；想配海报图，先保存下方海报，再到朋友圈发图并粘贴文案。'
+  :'1️⃣ 保存下方海报图片<br>2️⃣ 打开微信朋友圈 → 发表图片选海报<br>3️⃣ <b>粘贴</b>已复制的文案和链接 → 发表<br>朋友点链接免登录播放。')+
+  '<br><span style="color:#999">说明：微信不允许网页直接替你发朋友圈（无网页接口），所以用「海报+文案链接」或微信内 ··· 菜单转发，这是最稳妥的方式。</span>')}
+function makeSharePoster(){
+ const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const x=cv.getContext('2d');
+ const g=x.createLinearGradient(0,0,1080,1350);
+ g.addColorStop(0,'#b76e79');g.addColorStop(.35,'#c3a86d');g.addColorStop(.65,'#8fa58c');g.addColorStop(1,'#8b7fa8');
+ x.fillStyle=g;x.fillRect(0,0,1080,1350);
+ x.fillStyle='#ffffff22';x.beginPath();x.arc(900,200,320,0,7);x.fill();x.beginPath();x.arc(120,1180,280,0,7);x.fill();
+ x.fillStyle='#fff';x.textAlign='center';x.font='130px sans-serif';x.fillText('♪',540,330);
+ x.font='bold 76px "PingFang SC",sans-serif';
+ const title=shareTarget.song>=0?'《'+songs[shareTarget.song].title+'》':'Zack原创音乐';
+ const words=[...title];let rows=[],row='';
+ words.forEach(ch=>{if(x.measureText(row+ch).width>880){rows.push(row);row=ch}else row+=ch});if(row)rows.push(row);
+ rows.forEach((r,i)=>x.fillText(r,540,560+i*120));
+ const y=560+rows.length*120+30;
+ x.strokeStyle='#fff';x.lineWidth=5;x.setLineDash([26,16]);x.beginPath();x.moveTo(340,y);x.lineTo(740,y);x.stroke();x.setLineDash([]);
+ x.font='46px "PingFang SC",sans-serif';x.fillText('Zack原创音乐 · 点开即听',540,y+120);
+ x.font='34px sans-serif';x.fillStyle='#ffffffdd';
+ x.fillText('liuzk2999-bit.github.io',540,1220);x.fillText('免登录 · 微信 / 朋友圈可分享',540,1285);
+ cv.toBlob(b=>{sharePosterBlob=b;const img=$('sharePosterImg');img.src=URL.createObjectURL(b);
+  img.style.display='block';$('sharePosterBtns').style.display='block'},'image/png')}
+async function shareSharePoster(){if(!sharePosterBlob)return;
+ const f=new File([sharePosterBlob],'Zack原创音乐海报.png',{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[f]}))
+  navigator.share({files:[f],title:shareTarget.title,text:shareTarget.text+' '+shareTarget.url}).catch(()=>{});
+ else downloadSharePoster()}
+function downloadSharePoster(){if(!sharePosterBlob)return;
+ const a=document.createElement('a');a.href=URL.createObjectURL(sharePosterBlob);
+ a.download='Zack原创音乐海报.png';a.click();
+ showShareGuide('✅ <b>海报已保存</b>（如未自动保存，长按海报图片保存）。到朋友圈发图，再粘贴文案和链接即可。')}
 function handleSharedSong(){sharedHandled=true;
  const q=new URLSearchParams(location.search),name=q.get('song');if(!name||!songs.length)return;
  const v=parseInt(q.get('v')||'1',10)||1;
@@ -448,9 +526,8 @@ function handleSharedSong(){sharedHandled=true;
   if(A.paused){const b=$('shareBanner');b.style.display='block';
    b.innerHTML='🎧 朋友分享了《'+songs[i].title+'》给你<br><button onclick="play('+i+');document.getElementById(\'shareBanner\').style.display=\'none\'">▶ 播放这首歌</button>'}
  },600))}
-function shareSite(){const u=location.href.split('?')[0];
- if(navigator.share)navigator.share({title:'Zack原创音乐',text:'Zack原创音乐 · '+songs.length+' 首原创，点开即听',url:u});
- else navigator.clipboard.writeText(u).then(()=>msg('链接已复制，发到微信即可'))}
+function shareSite(){openShareSheet({title:'Zack原创音乐',
+ text:'Zack原创音乐 · '+songs.length+' 首原创，点开即听',url:location.href.split('?')[0],song:-1})}
 function msg(t){$('msg').textContent=t}
 function localPlay(){const f=$('file').files[0];if(!f)return msg('先选择音频文件');
  idx=-1;A.src=URL.createObjectURL(f);$('now').textContent='本地试听：'+f.name;updateMediaSession();A.play().catch(()=>msg('请点播放按钮开始播放'))}
