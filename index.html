@@ -38,7 +38,10 @@ h1{font-size:19px;margin:0;flex:1}.sub{color:#888;font-size:12px;margin-top:2px}
 .chip.on{background:#d33a31;color:#fff;border-color:#d33a31}
 .eqrow{display:flex;align-items:center;gap:8px;font-size:12px;color:#888;margin:4px 0}
 .eqrow input{flex:1;accent-color:#d33a31}
-.lyrics{white-space:pre-wrap;line-height:1.9;color:#444;font-size:15px;max-height:300px;overflow:auto}
+.lyrics{line-height:1.9;color:#999;font-size:15px;max-height:320px;overflow:auto;text-align:center;padding:10px 4px;scroll-behavior:smooth}
+.lyric-line{padding:3px 8px;border-radius:8px;transition:all .3s}
+.lyric-line.on{color:#d33a31;font-weight:700;font-size:17px;background:#fdf0ef}
+.dupbadge{font-size:11px;color:#fff;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -2px 14px #0002;z-index:30;padding:8px 14px calc(8px + env(safe-area-inset-bottom))}
 .progress{height:3px;background:#eee;border-radius:2px;margin:-8px -14px 8px;cursor:pointer}
 .progress i{display:block;height:100%;background:#d33a31;width:0;border-radius:2px}
@@ -81,7 +84,7 @@ h1{font-size:19px;margin:0;flex:1}.sub{color:#888;font-size:12px;margin-top:2px}
 <b id="listTitle">播放全部</b><span style="color:#999" id="listCount"></span></div>
 <div id="list"><div class="empty">加载歌单…</div></div></div>
 
-<div class="panel" id="lyricPanel" style="display:none"><h3>歌词</h3><div class="lyrics" id="lyrics"></div></div>
+<div class="panel" id="lyricPanel" style="display:none"><h3 id="lyricTitle">歌词</h3><div class="lyrics" id="lyrics"></div></div>
 
 <div class="panel" id="uploadPanel"><h3>站主上传歌曲（批量）</h3>
 <p>可多选 MP3 一键导入排队发布，朋友刷新即可免登录播放。发布需要站主的 GitHub 访问令牌（仅保存在你这台设备浏览器里）。没有令牌时可「本地试听」，或把 MP3 发给 Muse 代为发布。点歌曲旁 ✏️ 可在线重命名。</p>
@@ -141,7 +144,7 @@ function render(){
  $('list').innerHTML=shown.length?shown.map(s=>
   `<div class="song ${s.i===idx?'playing':''}" onclick="play(${s.i})"><div class="num">${s.i+1}</div>
    <div class="cover" style="background:${color(s.i)}">${(s.title||'歌')[0]}</div>
-   <div style="flex:1;min-width:0"><div class="t">${s.title}</div>
+   <div style="flex:1;min-width:0"><div class="t" style="${songs.filter(x=>x.title===s.title).length>1?'color:'+color(s.i)+';font-weight:700':''}">${s.title}${songs.filter(x=>x.title===s.title).length>1?'<span class="dupbadge" style="background:'+color(s.i)+'">版本 '+(songs.slice(0,s.i+1).filter(x=>x.title===s.title).length)+'</span>':''}</div>
    <div class="m">${s.date||''} · ${s.style||'原创 AI 音乐'}${songs.filter(x=>x.title===s.title).length>1?' · 版本 '+(songs.slice(0,s.i+1).filter(x=>x.title===s.title).length):''}</div></div>
    <button class="heart ${favs.includes(s.title)?'on':''}" onclick="event.stopPropagation();toggleFav('${s.title.replace(/'/g,"\\'")}')">${favs.includes(s.title)?'♥':'♡'}</button>
    <button class="heart" title="重命名" onclick="event.stopPropagation();renameSong(${s.i})">✏️</button>
@@ -154,8 +157,7 @@ function toggleFav(t){favs=favs.includes(t)?favs.filter(x=>x!==t):[...favs,t];
 async function play(i){if(!songs[i])return;idx=i;if(curPreset!=='原声'||curAmb!=='无')initAudio();
  $('now').textContent=songs[i].title;$('nowMeta').textContent=(songs[i].style||'原创 AI 音乐')+' · '+modeName();
  const sc=$('spinCover');sc.textContent=(songs[i].title||'♪')[0];sc.style.background=color(i);
- if(songs[i].lyrics){$('lyricPanel').style.display='block';$('lyrics').textContent=songs[i].lyrics}
- else $('lyricPanel').style.display='none';
+ setupLyrics(songs[i]);
  if(songs[i].parts){
   if(!songs[i]._blob){msg('正在加载 '+songs[i].title+' …');
    let t='';for(let p=0;p<songs[i].parts;p++)t+=await(await fetch(songs[i].url+String(p).padStart(2,'0'))).text();
@@ -165,6 +167,29 @@ async function play(i){if(!songs[i])return;idx=i;if(curPreset!=='原声'||curAmb
   A.src=songs[i]._blob;
  }else A.src=encodeURI(songs[i].url);
  A.play();render()}
+let lyricLines=[],lyricTimes=[],lyricIdx=-1;
+function setupLyrics(song){
+ const panel=$('lyricPanel'),box=$('lyrics');
+ if(!song.lyrics){panel.style.display='none';lyricLines=[];return}
+ panel.style.display='block';$('lyricTitle').textContent='歌词 · '+song.title;
+ lyricLines=[];lyricTimes=[];
+ song.lyrics.split(/\n+/).map(x=>x.trim()).filter(Boolean).forEach(line=>{
+  const m=line.match(/\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)/);
+  if(m){lyricTimes.push(+m[1]*60+ +m[2]);lyricLines.push(m[3])}
+  else{lyricTimes.push(null);lyricLines.push(line)}});
+ lyricIdx=-1;
+ box.innerHTML=lyricLines.map((l,i)=>'<div class="lyric-line" id="ll'+i+'">'+l.replace(/</g,'&lt;')+'</div>').join('');
+ panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function syncLyrics(){
+ if(!lyricLines.length||!A.duration)return;
+ let cur=0;
+ if(lyricTimes.some(t=>t!==null)){for(let i=0;i<lyricTimes.length;i++)if(lyricTimes[i]!==null&&A.currentTime>=lyricTimes[i])cur=i}
+ else cur=Math.min(lyricLines.length-1,Math.floor(A.currentTime/A.duration*lyricLines.length));
+ if(cur===lyricIdx)return;lyricIdx=cur;
+ lyricLines.forEach((_,i)=>{const el=$('ll'+i);if(el)el.classList.toggle('on',i===cur)});
+ const el=$('ll'+cur);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
+}
 function playAll(){if(songs.length)play(0);else msg('歌单暂无歌曲')}
 function toggle(){if(!A.src){playAll();return}A.paused?A.play():A.pause()}
 function next(){if(!songs.length)return;
@@ -181,7 +206,7 @@ A.onplay=()=>{$('pp').textContent='⏸';$('spinCover').classList.add('spinning')
 A.onpause=()=>{$('pp').textContent='▶';$('spinCover').classList.remove('spinning');render()};
 A.onerror=()=>{if(A.src)msg('音频加载失败，请检查网络后重试')};
 A.onended=()=>{if(mode==='loop'){A.currentTime=0;A.play()}else next()};
-A.ontimeupdate=()=>{$('cur').textContent=fmt(A.currentTime);$('dur').textContent=fmt(A.duration);
+A.ontimeupdate=()=>{syncLyrics();$('cur').textContent=fmt(A.currentTime);$('dur').textContent=fmt(A.duration);
  if(A.duration){$('seek').value=A.currentTime/A.duration*100;
  $('progFill').style.width=(A.currentTime/A.duration*100)+'%'}};
 $('seek').oninput=e=>{if(A.duration)A.currentTime=e.target.value/100*A.duration};
