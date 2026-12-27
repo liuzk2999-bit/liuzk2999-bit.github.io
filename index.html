@@ -1,13 +1,13 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>zack 原创AI音乐站</title>
-<meta name="description" content="zack 的原创 AI 音乐，免登录在线播放">
-<meta property="og:title" content="zack 原创AI音乐站"><meta property="og:description" content="原创 AI 音乐，点开即听">
+<title>Zack的原创音乐空间</title>
+<meta name="description" content="Zack的原创音乐空间 · 原创 AI 音乐，免登录在线播放，点开即听">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Zack的原创音乐空间"><meta property="og:title" content="Zack的原创音乐空间"><meta property="og:description" content="Zack的原创音乐空间 · 原创 AI 音乐，点开即听"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Zack的原创音乐空间"><meta name="twitter:description" content="Zack的原创音乐空间 · 原创 AI 音乐，点开即听">
 <meta name="theme-color" content="#d33a31">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="原创音乐站">
+<meta name="apple-mobile-web-app-title" content="原创音乐空间"><meta name="application-name" content="Zack的原创音乐空间">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
@@ -85,7 +85,7 @@ h1{font-size:19px;margin:0;flex:1}.sub{color:#888;font-size:12px;margin-top:2px}
 </style></head><body>
 <header>
 <div class="top"><div class="logo">♪</div>
-<div style="flex:1"><h1>我的原创歌单</h1><div class="sub" id="count">加载中…</div></div>
+<div style="flex:1"><h1>Zack的原创音乐空间</h1><div class="sub" id="count">加载中…</div></div>
 <button class="sharebtn" onclick="shareSite()">⤴ 分享链接</button></div>
 <input class="search" id="q" placeholder="🔍 搜歌名、风格或歌词">
 <div class="tabs"><span id="tabAll" class="on" onclick="setTab('all')">全部歌曲</span>
@@ -94,7 +94,7 @@ h1{font-size:19px;margin:0;flex:1}.sub{color:#888;font-size:12px;margin-top:2px}
 </header>
 
 <div class="hero"><div class="heroCover" id="heroCover">♪</div>
-<div><div style="opacity:.8;font-size:12px">最新上传</div><h2 id="heroTitle">zack 原创AI音乐站</h2>
+<div><div style="opacity:.8;font-size:12px">最新上传</div><h2 id="heroTitle">Zack的原创音乐空间</h2>
 <div class="meta" id="heroMeta">免登录 · 点开即听 · 微信可分享</div></div></div>
 
 <div id="installBar"><b>📱 添加到主屏幕</b>，像 App 一样打开，后台/车载播放更稳定。<span id="installHow"></span>
@@ -250,7 +250,7 @@ function updateMediaSession(){
   if(song||A.src){
    navigator.mediaSession.metadata=new MediaMetadata({
     title:song?song.title:($('now').textContent||'原创 AI 音乐'),
-    artist:'zack',album:'zack 原创AI音乐站',
+    artist:'zack',album:'Zack的原创音乐空间',
     artwork:[{src:artworkURI(song,idx),sizes:'512x512',type:'image/svg+xml'},
              {src:new URL('icon.svg',location.href).href,sizes:'512x512',type:'image/svg+xml'}]});
   }
@@ -370,7 +370,7 @@ function songShareUrl(i){const s=songs[i];if(!s)return location.href.split('?')[
  const dup=songs.filter(x=>x.title===s.title).length>1;
  return location.origin+location.pathname+'?song='+encodeURIComponent(s.title)+(dup?'&v='+songVersion(i):'')}
 function shareSong(i){const s=songs[i];if(!s)return;const u=songShareUrl(i);
- const text='《'+s.title+'》· zack 原创，点开即听';
+ const text='《'+s.title+'》· Zack的原创音乐空间，点开即听';
  if(navigator.share)navigator.share({title:'《'+s.title+'》',text:text,url:u}).catch(()=>{});
  else if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>msg('《'+s.title+'》链接已复制，发到微信即可'));
  else prompt('复制这首歌的链接',u)}
@@ -380,14 +380,14 @@ function handleSharedSong(){sharedHandled=true;
  const matches=songs.map((s,i)=>i).filter(i=>songs[i].title===name);
  if(!matches.length){msg('分享的歌曲《'+name+'》暂未找到');return}
  const i=matches[Math.min(v,matches.length)-1];sharedIdx=i;render();
- document.title='《'+songs[i].title+'》· zack 原创AI音乐站';
+ document.title='《'+songs[i].title+'》· Zack的原创音乐空间';
  const row=$('songRow'+i);if(row)row.scrollIntoView({behavior:'smooth',block:'center'});
  play(i).then(()=>setTimeout(()=>{
   if(A.paused){const b=$('shareBanner');b.style.display='block';
    b.innerHTML='🎧 朋友分享了《'+songs[i].title+'》给你<br><button onclick="play('+i+');document.getElementById(\'shareBanner\').style.display=\'none\'">▶ 播放这首歌</button>'}
  },600))}
 function shareSite(){const u=location.href.split('?')[0];
- if(navigator.share)navigator.share({title:'zack 原创AI音乐站',text:'我的原创歌单 '+songs.length+' 首原创，点开即听',url:u});
+ if(navigator.share)navigator.share({title:'Zack的原创音乐空间',text:'Zack的原创音乐空间 · '+songs.length+' 首原创，点开即听',url:u});
  else navigator.clipboard.writeText(u).then(()=>msg('链接已复制，发到微信即可'))}
 function msg(t){$('msg').textContent=t}
 function localPlay(){const f=$('file').files[0];if(!f)return msg('先选择音频文件');
@@ -727,7 +727,7 @@ function makePoster(){
  x.strokeStyle='#ffb020';x.lineWidth=5;x.setLineDash([26,16]);
  x.beginPath();x.moveTo(340,y);x.lineTo(740,y);x.stroke();x.setLineDash([]);
  x.font='44px "PingFang SC",sans-serif';
- x.fillText('《'+(song?song.title:'原创音乐')+'》 · zack 原创',540,y+110);
+ x.fillText('《'+(song?song.title:'原创音乐')+'》 · Zack的原创音乐空间',540,y+110);
  x.font='36px sans-serif';x.fillStyle='#ffffffcc';
  x.fillText('liuzk2999-bit.github.io',540,1240);
  x.fillText('免登录 · 点开即听',540,1300);

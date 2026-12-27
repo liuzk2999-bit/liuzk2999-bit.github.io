@@ -1,7 +1,7 @@
 {
-  "name": "zack 原创AI音乐站",
-  "short_name": "原创音乐站",
-  "description": "zack 的原创 AI 音乐，免登录在线播放，支持锁屏与车载蓝牙控制",
+  "name": "Zack的原创音乐空间",
+  "short_name": "原创音乐空间",
+  "description": "Zack的原创音乐空间 · 原创 AI 音乐，免登录在线播放，支持锁屏与车载蓝牙控制",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
