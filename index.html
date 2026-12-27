@@ -49,7 +49,7 @@ h1{font-size:19px;margin:0;flex:1;background:linear-gradient(90deg,#b76e79,#c48b
 .chip.on{background:linear-gradient(90deg,#c08a8a,#cf9a76,#cbb37a);color:#fff;border-color:transparent}
 .eqrow{display:flex;align-items:center;gap:8px;font-size:12px;color:#888;margin:4px 0}
 .eqrow input{flex:1;accent-color:#9e5a66}
-.lyrics{line-height:1.9;color:#999;font-size:15px;max-height:320px;overflow:auto;text-align:center;padding:10px 4px;scroll-behavior:smooth}
+.lyrics{font-family:"FZJuZhen","方正聚珍","方正聚珍新书","KaiTi","STKaiti","楷体","SimSun","宋体",serif;line-height:1.9;color:#999;font-size:15px;max-height:320px;overflow:auto;text-align:center;padding:10px 4px;scroll-behavior:smooth}
 .lyric-line{padding:3px 8px 7px;border-radius:8px;transition:all .3s;position:relative}
 .lyric-line.on{color:#9e5a66;font-weight:700;font-size:17px;background:#f7eeee}
 .lyric-line.on::after{content:"";display:block;height:3px;width:72%;max-width:420px;margin:5px auto 1px;border-radius:3px;background:repeating-linear-gradient(90deg,#9e5a66 0 14px,transparent 14px 22px,#cf9a76 22px 36px,transparent 36px 44px,#cbb37a 44px 58px,transparent 58px 66px);background-size:66px 3px;animation:lyricDash 1.2s linear infinite}
@@ -905,13 +905,13 @@ function makeFullPoster(){
  const W=1080,pad=110;
  const probe=document.createElement('canvas').getContext('2d');
  let fontSize=46,lineH=80;
- probe.font=fontSize+'px "PingFang SC","Microsoft YaHei",sans-serif';
+ probe.font=fontSize+'px "FZJuZhen","方正聚珍","KaiTi","STKaiti","楷体","SimSun","宋体",serif';
  let wrapped=lines.map(l=>wrapPosterLine(probe,l,W-pad*2));
  let totalRows=wrapped.reduce((n,r)=>n+r.length,0);
  const headerH=500,footerH=300;
  let H=headerH+totalRows*lineH+footerH;
  if(H>11000){const k=11000/H;fontSize=Math.max(24,Math.floor(fontSize*k));lineH=Math.max(42,Math.floor(lineH*k));
-  probe.font=fontSize+'px "PingFang SC","Microsoft YaHei",sans-serif';
+  probe.font=fontSize+'px "FZJuZhen","方正聚珍","KaiTi","STKaiti","楷体","SimSun","宋体",serif';
   wrapped=lines.map(l=>wrapPosterLine(probe,l,W-pad*2));totalRows=wrapped.reduce((n,r)=>n+r.length,0);
   H=headerH+totalRows*lineH+footerH;}
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;
@@ -924,27 +924,27 @@ function makeFullPoster(){
  x.fillStyle='#fffdf8e8';x.beginPath();x.roundRect(54,54,W-108,H-108,36);x.fill();
  x.textAlign='center';x.fillStyle='#9e5a66';
  x.font='84px sans-serif';x.fillText('♪',W/2,190);
- x.font='bold 72px "PingFang SC","Microsoft YaHei",sans-serif';x.fillStyle='#5b4a52';
+ x.font='bold 72px "FZJuZhen","方正聚珍","KaiTi","STKaiti","楷体","SimSun","宋体",serif';x.fillStyle='#5b4a52';
  wrapPosterLine(x,'《'+(song?song.title:'原创音乐')+'》',W-220).forEach((r,i)=>x.fillText(r,W/2,300+i*86));
- x.font='38px "PingFang SC","Microsoft YaHei",sans-serif';x.fillStyle='#8a737d';
+ x.font='38px "FZJuZhen","方正聚珍","KaiTi","STKaiti","楷体","SimSun","宋体",serif';x.fillStyle='#8a737d';
  x.fillText((song&&song.style?song.style+' · ':'')+'Zack原创音乐',W/2,392);
  x.strokeStyle='#c08a8a';x.lineWidth=5;x.setLineDash([26,16]);
  x.beginPath();x.moveTo(300,448);x.lineTo(W-300,448);x.stroke();x.setLineDash([]);
- x.font=fontSize+'px "PingFang SC","Microsoft YaHei",sans-serif';
+ x.font=fontSize+'px "FZJuZhen","方正聚珍","KaiTi","STKaiti","楷体","SimSun","宋体",serif';
  let y=headerH+fontSize;
  wrapped.forEach((rows,li)=>{
   const hot=selectedLyric&&lines[li]===selectedLyric;
   x.fillStyle=hot?'#9e5a66':'#574b52';
-  if(hot)x.font='bold '+fontSize+'px "PingFang SC","Microsoft YaHei",sans-serif';
+  if(hot)x.font='bold '+fontSize+'px "FZJuZhen","方正聚珍","KaiTi","STKaiti","楷体","SimSun","宋体",serif';
   rows.forEach(r=>{x.fillText(r,W/2,y);y+=lineH});
   if(hot){x.strokeStyle='#cf9a76';x.lineWidth=4;x.setLineDash([18,12]);
    x.beginPath();x.moveTo(W/2-220,y-lineH+18);x.lineTo(W/2+220,y-lineH+18);x.stroke();x.setLineDash([]);
-   x.font=fontSize+'px "PingFang SC","Microsoft YaHei",sans-serif';}
+   x.font=fontSize+'px "FZJuZhen","方正聚珍","KaiTi","STKaiti","楷体","SimSun","宋体",serif';}
  });
  const fy=H-190;
  x.strokeStyle='#8199b0';x.lineWidth=5;x.setLineDash([26,16]);
  x.beginPath();x.moveTo(300,fy-70);x.lineTo(W-300,fy-70);x.stroke();x.setLineDash([]);
- x.font='bold 44px "PingFang SC","Microsoft YaHei",sans-serif';x.fillStyle='#5b4a52';
+ x.font='bold 44px "FZJuZhen","方正聚珍","KaiTi","STKaiti","楷体","SimSun","宋体",serif';x.fillStyle='#5b4a52';
  x.fillText('Zack原创音乐',W/2,fy);
  x.font='36px sans-serif';x.fillStyle='#8a737d';
  x.fillText('liuzk2999-bit.github.io',W/2,fy+66);
@@ -967,7 +967,7 @@ function makePoster(){
  x.beginPath();x.arc(140,1150,260,0,7);x.fill();
  x.fillStyle='#fff';x.textAlign='center';
  x.font='90px sans-serif';x.fillText('♪',540,240);
- x.font='bold 64px "PingFang SC",sans-serif';
+ x.font='bold 64px "FZJuZhen","方正聚珍","KaiTi","STKaiti","楷体","SimSun","宋体",serif';
  const words=[...line];let rows=[],row='';
  words.forEach(ch=>{if(x.measureText(row+ch).width>860){rows.push(row);row=ch}else row+=ch});
  if(row)rows.push(row);
@@ -975,7 +975,7 @@ function makePoster(){
  const y=520+rows.length*110+40;
  x.strokeStyle='#cbb37a';x.lineWidth=5;x.setLineDash([26,16]);
  x.beginPath();x.moveTo(340,y);x.lineTo(740,y);x.stroke();x.setLineDash([]);
- x.font='44px "PingFang SC",sans-serif';
+ x.font='44px "FZJuZhen","方正聚珍","KaiTi","STKaiti","楷体","SimSun","宋体",serif';
  x.fillText('《'+(song?song.title:'原创音乐')+'》 · Zack原创音乐',540,y+110);
  x.font='36px sans-serif';x.fillStyle='#ffffffcc';
  x.fillText('liuzk2999-bit.github.io',540,1240);
