@@ -203,6 +203,30 @@ h1{background:none;-webkit-background-clip:initial;background-clip:initial;color
 .hero .meta{font-size:12px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .actions{margin-bottom:8px}
 @media(max-width:480px){.hero{margin:8px 10px 6px;padding:8px 10px;border-radius:16px}.heroCover{width:40px;height:40px;border-radius:11px;font-size:18px}.hero h2{font-size:15px;max-width:48%}.hero .meta{font-size:11px}}
+
+/* 站主上传：本地播放器式自动识别队列 */
+.upBtns{display:flex;gap:10px;flex-wrap:wrap}
+.upBtn{flex:1 1 140px;text-align:center;background:#007aff;color:#fff;font-size:16px;font-weight:600;padding:15px 10px;border-radius:16px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;box-shadow:0 7px 18px rgba(0,122,255,.24)}
+.upBtn.alt{background:rgba(0,122,255,.10);color:#007aff;box-shadow:none}
+.upBtn:active{transform:scale(.98)}
+#uploadPanel.drag{outline:3px dashed #007aff;outline-offset:-8px}
+#scanSummary{font-size:13px;color:#555;margin:10px 2px 4px;line-height:1.6}
+#queueTools{display:none;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+#queueTools button{background:rgba(0,122,255,.10);color:#007aff;border:0;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer}
+.qrow{display:flex;gap:9px;align-items:center;background:rgba(255,255,255,.75);border:.5px solid rgba(0,0,0,.06);border-radius:14px;padding:9px 10px;margin:7px 0}
+.qrow.off{opacity:.55}
+.qrow input[type=checkbox]{width:21px;height:21px;flex:0 0 auto;accent-color:#007aff}
+.qplay{flex:0 0 auto;width:34px;height:34px;border:0;border-radius:50%;background:rgba(0,122,255,.12);color:#007aff;font-size:14px;cursor:pointer}
+.qmain{flex:1;min-width:0}
+.qtitle{width:100%;box-sizing:border-box;border:0;background:transparent;font-size:15px;font-weight:600;color:inherit;padding:1px 0;outline:0}
+.qtitle:focus{background:#fff;border-radius:8px;box-shadow:0 0 0 2px rgba(0,122,255,.25)}
+.qmeta{font-size:12px;color:#777;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.qbadge{flex:0 0 auto;font-size:11px;font-weight:700;border-radius:999px;padding:4px 8px;background:#e8f7ee;color:#1c7c3c}
+.qbadge.ver{background:#fff4e0;color:#9a6200}
+.qbadge.dup{background:#fdecec;color:#c0392b}
+.qbadge.scan{background:#eef2ff;color:#4a5aa8}
+.qbadge.done{background:#e8f7ee;color:#1c7c3c}
+.qbadge.fail{background:#fdecec;color:#c0392b}
 </style></head><body>
 <header>
 <div class="top"><div class="logo">♪</div>
@@ -257,9 +281,17 @@ h1{background:none;-webkit-background-clip:initial;background-clip:initial;color
 <div id="cmtMsg" style="color:#007aff;font-size:13px;margin-top:6px"></div></div>
 
 <div class="panel" id="uploadPanel" style="display:none"><h3>站主上传</h3>
-<label for="file" id="fileLabel" style="display:block;text-align:center;background:#007aff;color:#fff;font-size:17px;font-weight:600;padding:16px;border-radius:16px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation">📁 选择文件（可多选）</label><input type="file" id="file" accept="audio/*" multiple onchange="previewFiles()" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;opacity:0"><div id="fileQueue" style="font-size:13px;color:#555;margin:6px 0"></div>
+<div class="upBtns">
+<label for="file" class="upBtn">🎵 选择音频（可多选）</label>
+<label for="folder" class="upBtn alt">📂 选择文件夹</label>
+</div>
+<input type="file" id="file" accept="audio/*" multiple onchange="scanFiles(this.files);this.value=''" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;opacity:0">
+<input type="file" id="folder" webkitdirectory directory multiple onchange="scanFiles(this.files);this.value=''" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;opacity:0">
+<div id="scanSummary"></div>
+<div id="queueTools"><button onclick="queueSelect('new')">只选新歌</button><button onclick="queueSelect('all')">全选</button><button onclick="queueClear()">清空</button></div>
+<div id="fileQueue"></div>
 <input type="password" id="token" placeholder="令牌">
-<p><button class="btn" id="publishBtn" onclick="publish()">发布</button>
+<p><button class="btn" id="publishBtn" onclick="publish()">发布选中歌曲</button>
 <button class="btn2" onclick="localPlay()">本地试听</button></p>
 <div id="msg"></div></div>
 
@@ -612,8 +644,9 @@ function handleSharedSong(){sharedHandled=true;
 function shareSite(){openShareSheet({title:'Zack原创音乐',
  text:'Zack原创音乐 · '+songs.length+' 首原创，点开即听',url:location.href.split('?')[0],song:-1})}
 function msg(t){$('msg').textContent=t}
-function localPlay(){const f=$('file').files[0];if(!f)return msg('先选择音频文件');
- idx=-1;A.src=URL.createObjectURL(f);$('now').textContent='本地试听：'+f.name;updateMediaSession();A.play().catch(()=>msg('请点播放按钮开始播放'))}
+function localPlay(i){const it=(typeof i==='number'&&upQueue[i])?upQueue[i]:(upQueue.find(x=>x.checked)||upQueue[0]);
+ if(!it)return msg('先选择音频文件或文件夹');
+ idx=-1;A.src=URL.createObjectURL(it.file);$('now').textContent='本地试听：'+it.title;updateMediaSession();A.play().catch(()=>msg('请点播放按钮开始播放'))}
 /* ===== 音效：16 预设 + 环境音 + 均衡器 + 混响 ===== */
 const PRESETS={'原声':[0,0,0,0,0],'重低音':[9,5,0,-1,0],'人声增强':[-2,1,5,4,1],'明亮通透':[0,0,2,5,7],
 '流行':[4,2,-1,3,4],'摇滚':[6,3,-2,3,6],'爵士':[4,3,1,2,3],'古典':[3,2,0,2,4],
@@ -777,45 +810,123 @@ async function gh(path,token,method,body){
  {method,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'},
   body:body?JSON.stringify(body):undefined});
  if(!r.ok)throw new Error('GitHub '+r.status);return r.json()}
-function previewFiles(){
- const files=[...$('file').files];
- $('fileQueue').innerHTML=files.length?('已选 <b>'+files.length+'</b> 首，点「发布到歌单」排队上传：<br>'+files.map((f,i)=>'<span id="q'+i+'">⏳ '+(i+1)+'. '+f.name.replace(/</g,'&lt;')+'（'+fmtSize(f.size)+'）</span>').join('<br>')):'';
+/* ===== 站主上传：自动识别音频 / 匹配查重 / 队列发布（本地播放器式） ===== */
+const AUDIO_EXTS=new Set(['mp3','wav','m4a','m4b','flac','ogg','oga','opus','aac','wma','aiff','aif','ape','amr','caf','mp4']);
+const NON_AUDIO_EXTS=new Set(['m3u','m3u8','pls','cue','log','jpg','jpeg','png','gif','webp','txt','lrc','pdf','zip','rar','7z','ds_store']);
+let upQueue=[],scanSeq=0;
+const extOf=n=>{const m=String(n).toLowerCase().match(/\.([a-z0-9]+)$/);return m?m[1]:''};
+function isAudioFile(f){const e=extOf(f.name);if(NON_AUDIO_EXTS.has(e))return false;
+ return AUDIO_EXTS.has(e)||(f.type&&f.type.indexOf('audio/')===0)}
+function classifyQueueItem(it){
+ const byHash=it.hash?songs.find(x=>x.hash&&x.hash===it.hash):null;
+ if(byHash)return{kind:'dup',label:'⚠️ 重复文件',note:'与已上线《'+byHash.title+'》文件完全相同'};
+ const batchDup=it.hash?upQueue.find(x=>x!==it&&x.hash===it.hash&&upQueue.indexOf(x)<upQueue.indexOf(it)):null;
+ if(batchDup)return{kind:'dup',label:'⚠️ 本批重复',note:'与本批《'+batchDup.title+'》文件完全相同'};
+ const sameTitle=songs.filter(x=>x.title===it.title);
+ if(sameTitle.length)return{kind:'ver',label:'同名新版本',note:'站内已有 '+sameTitle.length+' 首同名（'+sameTitle.map(x=>fmtSize(+x.size)).join(' / ')+'），本文件 '+fmtSize(it.file.size)+'，判为不同歌曲'};
+ return{kind:'new',label:'✨ 新歌',note:'站内未匹配到相同文件'};
 }
+function renderQueue(){
+ const q=$('fileQueue'),tools=$('queueTools');
+ tools.style.display=upQueue.length?'flex':'none';
+ q.innerHTML=upQueue.map((it,i)=>{
+  const badge=it.state==='done'?'<span class="qbadge done">✅ 已发布</span>'
+   :it.state==='fail'?'<span class="qbadge fail">❌ 失败</span>'
+   :it.state==='up'?'<span class="qbadge scan">⬆️ 上传中</span>'
+   :!it.hash?'<span class="qbadge scan">🔍 识别中</span>'
+   :'<span class="qbadge '+(it.kind==='dup'?'dup':it.kind==='ver'?'ver':'')+'">'+esc(it.label)+'</span>';
+  const meta=[it.ext?it.ext.toUpperCase():'音频',fmtSize(it.file.size),it.dur?fmt(it.dur):'',it.path||it.file.name,it.note||''].filter(Boolean).join(' · ');
+  return '<div class="qrow'+(it.checked?'':' off')+'" id="qrow'+i+'">'
+   +'<input type="checkbox" '+(it.checked?'checked':'')+' onchange="queueToggle('+i+',this.checked)" aria-label="选择">'
+   +'<button class="qplay" onclick="localPlay('+i+')" aria-label="试听">▶</button>'
+   +'<div class="qmain"><input class="qtitle" value="'+esc(it.title)+'" onchange="queueRename('+i+',this.value)" aria-label="歌名">'
+   +'<div class="qmeta">'+esc(meta)+'</div></div>'+badge+'</div>'}).join('');
+ const n=k=>upQueue.filter(x=>x.kind===k&&x.state!=='done').length;
+ const sel=upQueue.filter(x=>x.checked&&x.state!=='done').length;
+ if(upQueue.length)$('scanSummary').innerHTML='已识别 <b>'+upQueue.length+'</b> 首音频 · ✨新歌 '+n('new')+' · 同名新版本 '+n('ver')+' · ⚠️重复 '+n('dup')+' · 已勾选 <b>'+sel+'</b> 首';
+}
+function queueToggle(i,on){upQueue[i].checked=on;renderQueue()}
+function queueRename(i,v){const it=upQueue[i];it.title=v.trim()||it.title;
+ if(it.hash&&it.state!=='done'){const c=classifyQueueItem(it);it.kind=c.kind;it.label=c.label;it.note=c.note;
+  if(c.kind==='dup')it.checked=false}renderQueue()}
+function queueSelect(mode){upQueue.forEach(it=>{if(it.state!=='done')it.checked=mode==='all'?true:(it.kind==='new'||it.kind==='ver')});renderQueue()}
+function queueClear(){upQueue=[];$('scanSummary').textContent='';renderQueue()}
+async function hashFile(f){try{const buf=await f.arrayBuffer();
+ return[...new Uint8Array(await crypto.subtle.digest('SHA-256',buf))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return''}}
+function probeDuration(it){return new Promise(res=>{const a=document.createElement('audio');
+ const url=URL.createObjectURL(it.file);let done=false;
+ const fin=v=>{if(done)return;done=true;URL.revokeObjectURL(url);res(v)};
+ a.preload='metadata';a.onloadedmetadata=()=>fin(isFinite(a.duration)?a.duration:0);
+ a.onerror=()=>fin(0);setTimeout(()=>fin(0),4000);a.src=url})}
+async function scanFiles(fileList){
+ const all=[...fileList];if(!all.length)return;
+ const audio=all.filter(isAudioFile),skipped=all.length-audio.length;
+ audio.sort((a,b)=>String(a.webkitRelativePath||a.name).localeCompare(String(b.webkitRelativePath||b.name),'zh',{numeric:true}));
+ const seq=++scanSeq;
+ const items=audio.map(f=>({file:f,ext:extOf(f.name),path:f.webkitRelativePath||'',
+  title:f.name.replace(/\.[^.]+$/,''),hash:'',kind:'',label:'',note:'',dur:0,checked:true,state:''}));
+ upQueue=upQueue.concat(items);
+ $('scanSummary').innerHTML='扫描 <b>'+all.length+'</b> 个文件 · 识别音频 <b>'+audio.length+'</b> 首'+(skipped?' · 忽略非音频 '+skipped+' 个':'')+' · 正在匹配歌名 / 大小 / 哈希…';
+ renderQueue();
+ for(const it of items){
+  if(seq!==scanSeq)return;
+  it.hash=await hashFile(it.file);
+  const c=classifyQueueItem(it);it.kind=c.kind;it.label=c.label;it.note=c.note;
+  it.checked=c.kind!=='dup';
+  renderQueue();
+  probeDuration(it).then(d=>{it.dur=d;renderQueue()});
+ }
+ if(seq===scanSeq)msg('识别完成：新歌与同名新版本已自动勾选，重复文件已自动取消勾选');
+}
+function previewFiles(){scanFiles($('file').files)}
+/* 拖拽文件 / 文件夹（电脑端） */
+(function(){const panel=$('uploadPanel');if(!panel)return;
+ ['dragenter','dragover'].forEach(ev=>panel.addEventListener(ev,e=>{e.preventDefault();panel.classList.add('drag')}));
+ ['dragleave','drop'].forEach(ev=>panel.addEventListener(ev,e=>{e.preventDefault();panel.classList.remove('drag')}));
+ panel.addEventListener('drop',async e=>{
+  const entries=[...(e.dataTransfer.items||[])].map(x=>x.webkitGetAsEntry&&x.webkitGetAsEntry()).filter(Boolean);
+  if(!entries.length){scanFiles(e.dataTransfer.files);return}
+  const files=[];
+  async function walk(en){if(en.isFile){await new Promise(r=>en.file(f=>{files.push(f);r()},r))}
+   else if(en.isDirectory){const rd=en.createReader();let batch;
+    do{batch=await new Promise(r=>rd.readEntries(r,()=>r([])));
+     for(const c of batch)await walk(c)}while(batch.length)}}
+  for(const en of entries)await walk(en);
+  scanFiles(files)});
+})();
 async function publish(){
  const token=$('token').value.trim()||localStorage.getItem('gh_token')||'';
- const files=[...$('file').files];
- if(!files.length)return msg('先选择音频文件（可多选，至少可一次选 10 首）');
- if(files.length>1000)return msg('一次最多 1000 首');
+ const items=upQueue.filter(x=>x.checked&&x.state!=='done');
+ if(!upQueue.length)return msg('先选择音频文件或文件夹，自动识别后勾选发布');
+ if(!items.length)return msg('没有勾选的歌曲：重复文件默认不勾选，可手动勾选');
+ if(items.length>1000)return msg('一次最多 1000 首');
  if(!token)return msg('发布需要站主令牌：请填写，或把 MP3 发给 Muse 代发');
+ const dups=items.filter(x=>x.kind==='dup');
+ if(dups.length&&!confirm('勾选中含 '+dups.length+' 首重复文件（与已上线/本批文件完全相同），仍要发布吗？'))return;
  localStorage.setItem('gh_token',token);
- previewFiles();
  const btn=$('publishBtn');btn.disabled=true;btn.textContent='排队发布中…';
- let ok=0,skip=0,fail=0;const batchHash=new Set();
- for(let i=0;i<files.length;i++){const f=files[i];const q=$('q'+i);
-  const setQ=t=>{if(q)q.innerHTML=t};
+ let ok=0,fail=0;
+ for(let i=0;i<items.length;i++){const it=items[i];const f=it.file;
   try{
-   msg('正在发布 '+(i+1)+'/'+files.length+'：'+f.name+' …');setQ('⬆️ '+(i+1)+'. '+f.name.replace(/</g,'&lt;')+' 上传中…');
+   it.state='up';renderQueue();
+   msg('正在发布 '+(i+1)+'/'+items.length+'：《'+it.title+'》…');
    const buf=await f.arrayBuffer();
-   let hash='';try{hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',buf))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){}
-   const title0=f.name.replace(/\.[^.]+$/,'');
-   const exist=songs.find(x=>x.title===title0&&(hash&&x.hash===hash||x.size===f.size))||(hash&&batchHash.has(hash));
-   if(exist&&!confirm('⚠️《'+title0+'》与已有歌曲文件完全相同（'+fmtSize(f.size)+'），是重复文件。仍要上传吗？')){skip++;setQ('⏭️ '+(i+1)+'. '+f.name.replace(/</g,'&lt;')+' 已跳过（重复文件）');continue}
+   if(!it.hash)it.hash=await hashFile(f);
    const name=Date.now()+'-'+i+'-'+f.name.replace(/[^\w.\-一-龥]/g,'_');
    await gh('songs/'+encodeURIComponent(name),token,'PUT',
     {message:'Add song '+f.name,content:b64(buf)});
    let cur=[],sha;
    try{const j=await gh('songs.json',token,'GET');sha=j.sha;
     cur=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))))}catch(e){}
-   cur.unshift({title:title0,url:'songs/'+name,size:f.size,...(hash?{hash}:{}),
+   cur.unshift({title:it.title,url:'songs/'+name,size:f.size,...(it.hash?{hash:it.hash}:{}),
     date:new Date().toLocaleDateString('sv-SE')});
    await gh('songs.json',token,'PUT',{message:'Update playlist',sha,
     content:btoa(unescape(encodeURIComponent(JSON.stringify(cur,null,2))))});
-   if(hash)batchHash.add(hash);
-   songs.unshift(cur[0]);ok++;setQ('✅ '+(i+1)+'. '+f.name.replace(/</g,'&lt;')+' 已发布');
-  }catch(e){fail++;setQ('❌ '+(i+1)+'. '+f.name.replace(/</g,'&lt;')+' 失败：'+e.message+'（可重新选择重试）')}
+   songs.unshift(cur[0]);ok++;it.state='done';it.checked=false;renderQueue();
+  }catch(e){fail++;it.state='fail';renderQueue()}
  }
- btn.disabled=false;btn.textContent='发布到歌单';
- msg('批量发布完成：成功 '+ok+' 首'+(skip?'，跳过重复 '+skip+' 首':'')+(fail?'，失败 '+fail+' 首（其余已发布）':'')+' 🎉 正在后台同步歌单…');
+ btn.disabled=false;btn.textContent='发布选中歌曲';
+ msg('批量发布完成：成功 '+ok+' 首'+(fail?'，失败 '+fail+' 首（可重新勾选重试）':'')+' 🎉 正在后台同步歌单…');
  if(ok)[3000,10000,20000,40000,70000].forEach(t=>setTimeout(load,t));
 }
 $('token').value=localStorage.getItem('gh_token')||'';
