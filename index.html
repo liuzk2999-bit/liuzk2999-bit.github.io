@@ -637,10 +637,8 @@ function handleSharedSong(){sharedHandled=true;
  const i=matches[Math.min(v,matches.length)-1];sharedIdx=i;render();
  document.title='《'+songs[i].title+'》· Zack原创音乐';
  const row=$('songRow'+i);if(row)row.scrollIntoView({behavior:'smooth',block:'center'});
- play(i).then(()=>setTimeout(()=>{
-  if(A.paused){const b=$('shareBanner');b.style.display='block';
-   b.innerHTML='🎧 朋友分享了《'+songs[i].title+'》给你<br><button onclick="play('+i+');document.getElementById(\'shareBanner\').style.display=\'none\'">▶ 播放这首歌</button>'}
- },600))}
+ const b=$('shareBanner');b.style.display='block';
+ b.innerHTML='🎧 朋友分享了《'+songs[i].title+'》给你<br><button onclick="play('+i+');document.getElementById(\'shareBanner\').style.display=\'none\'">▶ 播放这首歌</button>'}
 function shareSite(){openShareSheet({title:'Zack原创音乐',
  text:'Zack原创音乐 · '+songs.length+' 首原创，点开即听',url:location.href.split('?')[0],song:-1})}
 function msg(t){$('msg').textContent=t}
