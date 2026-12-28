@@ -280,9 +280,11 @@ function render(){
  }).join(''):'<div class="empty">'+empty+'</div>';
  if(lastSearch!==html){
   const focused=document.activeElement,row=focused?.closest('.song'),pos=row?[...row.children].indexOf(focused):-1;
+  const lp=$('lyricPanel');if(lp&&$('list').contains(lp))document.querySelector('main').appendChild(lp);
   $('list').innerHTML=html;lastSearch=html;
   if(pos>=0)$(row.id)?.children[pos]?.focus({preventScroll:true})
  }
+ placeLyricPanel();
 }
 $('q').oninput=render;
 function showPanel(id){$(id).scrollIntoView({behavior:'smooth',block:'center'})}
@@ -344,15 +346,23 @@ async function assembleParts(song){
  song._blob=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));
  return song._blob;
 }
-let lyricLines=[],lyricTimes=[],lyricIdx=-1;
+let lyricLines=[],lyricTimes=[],lyricIdx=-1,lyricPanelIdx=-1;
+function placeLyricPanel(){
+ const panel=$('lyricPanel');if(!panel)return;
+ const i=lyricPanelIdx>=0?lyricPanelIdx:idx;
+ const row=i>=0?$('songRow'+i):null;
+ if(row){panel.classList.add('inlineLyrics');row.after(panel)}
+ else{panel.classList.remove('inlineLyrics');const main=document.querySelector('main');if(main&&panel.parentNode!==main)main.appendChild(panel)}
+}
 function refreshLyricEditBtn(){const b=$('lyricEditBtn');if(b)b.style.display=(typeof isOwner==='function'&&isOwner())?'':'none'}
 function setupLyrics(song){
+ lyricPanelIdx=songs.indexOf(song);
  $('posterWrap').style.display='none';
  const panel=$('lyricPanel'),box=$('lyrics');
  refreshLyricEditBtn();
  if(!song.lyrics){lyricLines=[];lyricTimes=[];
   if(typeof isOwner==='function'&&isOwner()){panel.style.display='block';$('lyricTitle').textContent='歌词 · '+song.title;box.innerHTML='<div class="empty">暂无歌词，站主点「修改歌词」添加</div>'}
-  else panel.style.display='none';return}
+  else panel.style.display='none';placeLyricPanel();return}
  panel.style.display='block';$('lyricTitle').textContent='歌词 · '+song.title;
  lyricLines=[];lyricTimes=[];
  song.lyrics.split(/\n+/).map(x=>x.trim()).filter(Boolean).forEach(line=>{
@@ -362,6 +372,7 @@ function setupLyrics(song){
  lyricIdx=-1;
  box.innerHTML=lyricLines.map((l,i)=>'<div class="lyric-line" id="ll'+i+'" onclick="pickLyric('+i+')">'+[...l].map(c=>'<span class="ch">'+c.replace(/</g,'&lt;')+'</span>').join('')+'</div>').join('');
  selectedLyric=lyricLines[0]||'';
+ placeLyricPanel();
 }
 function syncLyrics(){
  if(!lyricLines.length||!A.duration)return;
@@ -677,7 +688,7 @@ let editLyricIdx=-1;
 function openLyricEditor(i){
  if(typeof isOwner==='function'&&!isOwner()){msg('只有站主填令牌后才能修改歌词');return}
  if(i<0||!songs[i]){msg('先播放一首歌，再修改它的歌词');return}
- editLyricIdx=i;
+ editLyricIdx=i;lyricPanelIdx=i;placeLyricPanel();
  $('lyricPanel').style.display='block';
  $('lyricTitle').textContent='歌词 · '+songs[i].title;
  $('lyricText').value=songs[i].lyrics||'';
