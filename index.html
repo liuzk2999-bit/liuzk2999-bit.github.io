@@ -236,6 +236,43 @@ h1{background:none;-webkit-background-clip:initial;background-clip:initial;color
 .totalBar.pop .digit{animation:digitPop .45s ease}
 @keyframes digitPop{0%{transform:translateY(0)}40%{transform:translateY(-4px) scale(1.08)}100%{transform:translateY(0)}}
 @media(max-width:480px){.totalBar{margin:0 10px 6px;padding:7px 11px;border-radius:14px}.totalBar .digit{min-width:20px;font-size:15px}}
+
+/* 每首歌评论 + 打赏鼓励 */
+.songWrap{border-bottom:.5px solid var(--sep)}
+.songWrap .song{border-bottom:0}
+.cmtBtn{position:relative}
+.cmtBadge{position:absolute;top:0;right:-2px;background:#ff2d55;color:#fff;border-radius:999px;font-size:10px;font-weight:700;line-height:1;padding:2px 5px;min-width:16px;text-align:center}
+.songExtra{padding:2px 14px 14px 62px;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,.75))}
+.cmtHint{font-size:12px;color:var(--label2);margin:4px 0 8px}
+.reacts{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 10px}
+.react{border:.5px solid rgba(0,0,0,.07);background:#fff;border-radius:999px;padding:7px 12px;font-size:17px;line-height:1;cursor:pointer;display:flex;gap:6px;align-items:center;box-shadow:0 3px 10px rgba(31,45,80,.08);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.react b{font-size:13px;color:#666;font-variant-numeric:tabular-nums}
+.react small{font-size:11px;color:#999}
+.react.mine{outline:2px solid rgba(255,45,85,.45);background:#fff5f7}
+.react:active{transform:scale(.94)}
+.react.pop{animation:reactPop .45s ease}
+@keyframes reactPop{0%{transform:scale(1)}40%{transform:scale(1.22) rotate(-4deg)}100%{transform:scale(1)}}
+.cmtForm2{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.cmtForm2 input{padding:10px;border:0;border-radius:13px;background:var(--fill);color:var(--label);outline:0;min-width:0}
+.cmtForm2 input:focus{background:#fff;box-shadow:0 0 0 3px rgba(0,122,255,.22)}
+.cmtForm2 .nm{flex:0 0 118px}
+.cmtForm2 .tx{flex:1 1 170px}
+.cmtMsg{color:#007aff;font-size:13px;margin-top:6px;min-height:16px}
+.cmtAdminRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.cmtAdminRow button{border:0;background:rgba(0,122,255,.10);color:#007aff;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;cursor:pointer}
+@media(max-width:480px){.songExtra{padding:2px 10px 12px 12px}.react{padding:7px 10px;font-size:16px}.cmtForm2 .nm{flex-basis:104px}}
+/* 歌词合作小入口 */
+.collabEntry{display:block;margin:2px 14px 10px;width:calc(100% - 28px);border:.5px solid rgba(0,122,255,.18);background:linear-gradient(120deg,rgba(255,255,255,.92),rgba(238,245,255,.9));color:var(--label);border-radius:16px;padding:11px 14px;font-size:14px;font-weight:600;cursor:pointer;text-align:center;box-shadow:0 6px 18px rgba(31,45,80,.06);-webkit-tap-highlight-color:transparent}
+.collabEntry:active{transform:scale(.99)}
+@media(max-width:480px){.collabEntry{margin:2px 10px 8px;width:calc(100% - 20px);font-size:13px}}
+#collabSheet textarea{width:100%;box-sizing:border-box;min-height:150px;padding:11px;border:0;border-radius:14px;background:var(--fill);color:var(--label);outline:0;font:inherit;line-height:1.6;resize:vertical}
+#collabSheet input{width:100%;box-sizing:border-box;padding:11px;border:0;border-radius:13px;background:var(--fill);color:var(--label);outline:0;margin-top:8px}
+#collabSheet textarea:focus,#collabSheet input:focus{background:#fff;box-shadow:0 0 0 3px rgba(0,122,255,.22)}
+.collabItem{border-bottom:.5px solid var(--sep);padding:10px 2px;text-align:left}
+.collabItem .who{font-size:13px;color:#007aff;font-weight:600}
+.collabItem .when{font-size:11px;color:#bbb;margin-left:8px}
+.collabItem .txt{font-size:14px;line-height:1.65;margin-top:4px;white-space:pre-wrap;word-break:break-word}
+.collabItem .ops button{border:0;background:var(--fill);color:var(--label2);border-radius:999px;padding:2px 10px;font-size:11px;margin-left:6px;cursor:pointer}
 </style></head><body>
 <header>
 <div class="top"><div class="logo">♪</div>
@@ -259,6 +296,7 @@ h1{background:none;-webkit-background-clip:initial;background-clip:initial;color
 <button class="btn2" onclick="openSleep()">⏰ 定时关闭<span id="sleepTag"></span></button>
 <button class="btn2" id="qualityBtn" onclick="cycleQuality()">音质：高品质</button>
 </div>
+<button class="collabEntry" onclick="openCollab()">🎼 你提供歌词，我可以帮你来谱曲 · 我们合作一首原创音乐</button>
 
 <div class="list"><div class="listHead"><button class="pa" onclick="playAll()">▶</button>
 <b id="listTitle">播放全部</b><span style="color:#999" id="listCount"></span>
@@ -281,14 +319,17 @@ h1{background:none;-webkit-background-clip:initial;background-clip:initial;color
 <div id="posterWrap"><img id="posterImg" alt="歌词海报"><p><button class="btn" onclick="sharePoster()">分享海报</button>
 <button class="btn2" onclick="downloadPoster()">保存图片</button></p></div></div>
 
-<div class="panel" id="commentPanel"><h3>💬 评论留言</h3>
-<div class="cmtAdmin" id="cmtAdmin">
-<button onclick="toggleCommentsEnabled()" id="cmtToggleBtn">关闭评论区</button></div>
-<div id="cmtList"></div>
-<div class="cmtForm" id="cmtForm"><input id="cmtName" placeholder="昵称" style="flex:0 0 84px">
-<input id="cmtText" placeholder="写下你的感受…" maxlength="200">
-<button class="btn" onclick="postComment()">发送</button></div>
-<div id="cmtMsg" style="color:#007aff;font-size:13px;margin-top:6px"></div></div>
+<div class="sheet" id="collabSheet" onclick="if(event.target===this)closeCollab()">
+<div class="sheetBox"><h3>🎼 合作一首原创音乐</h3>
+<div class="hint">你提供歌词，我可以帮你来谱曲</div>
+<textarea id="collabLyrics" placeholder="把你的歌词写在这里…" maxlength="3000"></textarea>
+<input id="collabName" placeholder="你的称呼（可不填）" maxlength="30">
+<input id="collabContact" placeholder="联系方式：微信 / 手机 / 邮箱（方便站主联系你）" maxlength="60">
+<p style="text-align:center"><button class="btn" onclick="submitCollab()">提交歌词</button>
+<button class="btn2" onclick="closeCollab()">关闭</button></p>
+<div id="collabMsg" style="color:#007aff;font-size:13px;text-align:center"></div>
+<div id="collabOwner"></div>
+</div></div>
 
 <div class="panel" id="uploadPanel" style="display:none"><h3>站主上传</h3>
 <div class="upBtns">
@@ -496,18 +537,21 @@ function render(){
  const newest=songs.length?songs[sortedIdx().slice().sort((a,b)=>String(songs[b].date||'').localeCompare(String(songs[a].date||''))||a-b)[0]]:null;
  if(newest){$('heroTitle').textContent=newest.title;$('heroCover').textContent=(newest.title||'♪')[0];
   $('heroMeta').textContent=(newest.date||'')+' · 原创 AI 音乐';}
+ const cmtCounts=(typeof commentCountMap==='function')?commentCountMap():{};
  $('list').innerHTML=shown.length?shown.map((s,rank)=>{const h=heatOf(s,rank,shown.length),hc=heatColor(h,42);
-  const di=dupInfo(s);return `<div class="song ${s.i===idx?'playing':''} ${s.i===sharedIdx?'shared':''} ${di.kind==='dupfile'?'dupfile':''}" id="songRow${s.i}" style="--heat:${hc};--heatBg:${heatColor(h,94)}" onclick="play(${s.i})"><div class="num" style="color:${hc};font-weight:700">${rank+1}</div>
+  const di=dupInfo(s);const cc=(cmtCounts[songKey(s)]||0)+(cmtCounts['title:'+s.title]||0);
+  return `<div class="songWrap"><div class="song ${s.i===idx?'playing':''} ${s.i===sharedIdx?'shared':''} ${di.kind==='dupfile'?'dupfile':''}" id="songRow${s.i}" style="--heat:${hc};--heatBg:${heatColor(h,94)}" onclick="play(${s.i})"><div class="num" style="color:${hc};font-weight:700">${rank+1}</div>
    <div class="cover" style="background:${heatGrad(h)};box-shadow:0 4px 12px ${heatColor(h,70)}">${(s.title||'歌')[0]}</div>
    <div class="songInfo"><div class="t" style="color:${heatColor(h,34)};font-weight:${h>.55?700:600}">${h>.75?'🔥 ':''}${s.title}${di.kind==='dupfile'?'<span class="dupfilebadge">⚠️ 重复文件</span>':di.kind==='version'?'<span class="dupbadge" style="background:'+color(s.i)+'">版本 '+di.ver+'</span>':''}</div>
    <div class="m">${s.date||''} · ${s.style||'原创 AI 音乐'} · <span class="heatTag" style="color:${hc}">▶ ${playCountOf(s)} 次播放</span>${s.size?' · '+fmtSize(s.size):''}${di.kind==='dupfile'?' · <span class="dupwarn">与版本'+di.dupVer+'文件完全相同，建议删除</span>':di.kind==='version'?' · 版本 '+di.ver+'（文件不同）':''}</div>
    <div class="heatbar"><i style="width:${Math.max(6,Math.round(h*100))}%"></i></div></div>
    <button class="heart ${favs.includes(songKey(s))?'on':''}" onclick="event.stopPropagation();toggleFav(${s.i})">${favs.includes(songKey(s))?'♥':'♡'}</button>
+   <button class="heart cmtBtn" title="评论 / 打赏鼓励" aria-label="评论和打赏鼓励" onclick="event.stopPropagation();toggleSongComments(${s.i})">💬${cc?'<span class="cmtBadge" id="cmtBadge'+s.i+'">'+cc+'</span>':'<span class="cmtBadge" id="cmtBadge'+s.i+'" style="display:none"></span>'}</button>
    <button class="heart" title="重命名" onclick="event.stopPropagation();renameSong(${s.i})">✏️</button>
    ${($('token')&&($('token').value.trim()||localStorage.getItem('gh_token')))?`<button class="heart" title="修改歌词（站主）" onclick="event.stopPropagation();openLyricEditor(${s.i})">📝</button>`:''}
    <button class="heart" title="分享这首歌" onclick="event.stopPropagation();shareSong(${s.i})">⤴</button>
    ${($('token')&&($('token').value.trim()||localStorage.getItem('gh_token')))?`<button class="heart" title="删除歌曲（站主）" onclick="event.stopPropagation();deleteSong(${s.i})">🗑️</button>`:''}
-   <div class="playState" style="color:${hc}">${s.i===idx&&!A.paused?'⏸':'▶'}</div></div>`}).join('')
+   <div class="playState" style="color:${hc}">${s.i===idx&&!A.paused?'⏸':'▶'}</div></div>${(typeof openCmtKey!=='undefined'&&openCmtKey===songKey(s)&&typeof songExtraHtml==='function')?songExtraHtml(s):''}</div>`}).join('')
   :'<div class="empty">'+(tab==='fav'?'还没有收藏，点歌曲旁的 ♡ 收藏':'歌单正在上新，敬请期待 🎧')+'</div>';
 }
 $('q').oninput=render;
@@ -1112,10 +1156,55 @@ function updateSleepUI(){
 }
 const _onended=A.onended;
 A.onended=()=>{if(sleepEndOfSong){sleepEndOfSong=false;updateSleepUI();msg('🌙 本曲播完，已停止');return}_onended&&_onended()};
-/* ===== 3 评论留言 + 站主管理 ===== */
+/* ===== 3 每首歌评论 + 打赏鼓励 + 站主管理 =====
+   评论：按歌曲归属（songKey=url，旧留言按歌名匹配）；昵称可不填，默认「听众」。
+   存储边界：访客留言只存本机浏览器；站主填令牌留言/管理时同步 comments.json，
+   约1分钟后所有人可见。无后端时访客留言无法跨设备汇总（与此前一致）。
+   打赏鼓励：❤️🌼🫰💰😘 点击计数走 Abacus 全站计数（与播放量同一服务），
+   所有访客总和、独立站与空间版共享；只在展开某首时读该首5个计数，避免限流。 */
 let remoteComments=[],commentsEnabled=true,selectedLyric='';
+let openCmtKey=null;const cmtDrafts={};let cmtMsgText='';
 const ownerToken=()=>($('token').value.trim()||localStorage.getItem('gh_token')||'');
 const isOwner=()=>!!ownerToken();
+const REACTS=[['❤️','好听'],['🌼','送花'],['🫰','比心'],['💰','打赏'],['😘','亲亲']];
+let reactCounts={};try{reactCounts=JSON.parse(localStorage.getItem('reactCache')||'{}')}catch(e){}
+let pendingReacts=[];try{pendingReacts=JSON.parse(localStorage.getItem('pendingReacts')||'[]')}catch(e){}
+let myReacts={};try{myReacts=JSON.parse(localStorage.getItem('myReacts')||'{}')}catch(e){}
+const reactLoadedAt={};
+const reactKey=(song,r)=>globalKey(song)+'-r'+r;
+const reactPending=k=>pendingReacts.filter(x=>x===k).length;
+const reactCountOf=(song,r)=>{const k=reactKey(song,r);return (k in reactCounts?reactCounts[k]:0)+reactPending(k)};
+function saveReacts(){try{localStorage.setItem('reactCache',JSON.stringify(reactCounts));
+ localStorage.setItem('pendingReacts',JSON.stringify(pendingReacts));
+ localStorage.setItem('myReacts',JSON.stringify(myReacts))}catch(e){}}
+function paintReact(k){document.querySelectorAll('[data-react="'+k+'"]').forEach(el=>{
+ const song=songs.find(x=>k.indexOf(globalKey(x)+'-r')===0);
+ if(song)el.textContent=reactCountOf(song,+k.slice(-1))})}
+let flushingReacts=false;
+async function flushReacts(){
+ if(flushingReacts||!pendingReacts.length)return;flushingReacts=true;
+ while(pendingReacts.length){
+  const k=pendingReacts[0];
+  try{const v=await abacusFetch(ABACUS+AB_NS+'/'+k,true);
+   pendingReacts.shift();reactCounts[k]=v;saveReacts();paintReact(k);
+  }catch(e){setTimeout(()=>{flushingReacts=false;flushReacts()},30000);return}
+ }
+ flushingReacts=false;
+}
+function loadReacts(song){
+ REACTS.forEach((_,r)=>{const k=reactKey(song,r);
+  if(reactLoadedAt[k]&&Date.now()-reactLoadedAt[k]<60000)return;
+  reactLoadedAt[k]=Date.now();
+  abacusFetch(ABACUS_GET+AB_NS+'/'+k,true).then(v=>{
+   reactCounts[k]=v;saveReacts();paintReact(k)}).catch(()=>{delete reactLoadedAt[k]})});
+ flushReacts();
+}
+function giveReact(i,r,btn){
+ const song=songs[i];if(!song)return;const k=reactKey(song,r);
+ pendingReacts.push(k);myReacts[k]=(myReacts[k]||0)+1;saveReacts();
+ if(btn){btn.classList.add('mine');btn.classList.remove('pop');void btn.offsetWidth;btn.classList.add('pop')}
+ paintReact(k);flushReacts();
+}
 function parseCommentsData(d){
  if(Array.isArray(d))return{enabled:true,comments:d};
  return{enabled:d.enabled!==false,comments:Array.isArray(d.comments)?d.comments:[]};
@@ -1124,33 +1213,76 @@ async function loadComments(){
  try{const r=await fetch('comments.json?t='+Date.now(),{cache:'no-store'});
   if(r.ok){const d=parseCommentsData(await r.json());
    remoteComments=d.comments;commentsEnabled=d.enabled}}catch(e){}
- renderComments();
+ renderComments();render();
 }
 function allComments(){
- const local=JSON.parse(localStorage.getItem('comments')||'[]');
+ let local=[];try{local=JSON.parse(localStorage.getItem('comments')||'[]')}catch(e){}
  const seen=new Set(remoteComments.map(c=>c.id));
  return [...local.filter(c=>!seen.has(c.id)),...remoteComments]
-  .sort((a,b)=>b.ts-a.ts);
+  .sort((a,b)=>(b.ts||0)-(a.ts||0));
+}
+function commentsFor(song){
+ const owner=isOwner();
+ return allComments().filter(c=>(c.songKey?c.songKey===songKey(song):c.song===song.title)&&(owner||!c.hidden));
+}
+function commentCountMap(){
+ const owner=isOwner(),map={};
+ allComments().forEach(c=>{if(!owner&&c.hidden)return;
+  const k=c.songKey||('title:'+(c.song||''));map[k]=(map[k]||0)+1});
+ return map;
 }
 function esc(t){return String(t).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]))}
-function renderComments(){
- const owner=isOwner(),song=idx>=0?songs[idx]:null;
- $('cmtAdmin').style.display=owner?'flex':'none';
- $('cmtToggleBtn').textContent=commentsEnabled?'🚫 关闭评论区':'✅ 开放评论区';
- $('cmtForm').style.display=(commentsEnabled||owner)?'flex':'none';
- let list=allComments().filter(c=>!song||!c.song||c.song===song.title);
- if(!owner)list=list.filter(c=>!c.hidden);
- $('cmtList').innerHTML=list.length?list.slice(0,50).map(c=>{
+function songExtraHtml(s){
+ const owner=isOwner(),list=commentsFor(s),draft=cmtDrafts[songKey(s)]||{};
+ const nameVal=draft.name!==undefined?draft.name:(localStorage.getItem('cmtName')||'');
+ const reacts=REACTS.map((x,r)=>{const k=reactKey(s,r);
+  return `<button class="react${myReacts[k]?' mine':''}" title="${x[1]}" aria-label="${x[1]}鼓励" onclick="giveReact(${s.i},${r},this)"><span>${x[0]}</span><small>${x[1]}</small><b data-react="${k}">${reactCountOf(s,r)}</b></button>`}).join('');
+ const items=list.length?list.slice(0,50).map(c=>{
   const ops=owner?`<span class="ops">${c.hidden
    ?`<button onclick="shieldComment('${c.id}',false)">恢复</button>`
    :`<button onclick="shieldComment('${c.id}',true)">屏蔽</button>`}<button onclick="deleteComment('${c.id}')">删除</button></span>`:'';
-  return `<div class="cmt${c.hidden?' hiddenC':''}"><span class="who">${esc(c.name||'听众')}</span>${c.hidden?'<span class="badge">已屏蔽</span>':''}<span class="when">${new Date(c.ts).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}${c.song?' · 《'+esc(c.song)+'》':''}</span>${ops}<div class="txt">${esc(c.text)}</div></div>`}).join('')
-  :'';
+  return `<div class="cmt${c.hidden?' hiddenC':''}"><span class="who">${esc(c.name||'听众')}</span>${c.hidden?'<span class="badge">已屏蔽</span>':''}<span class="when">${new Date(c.ts).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</span>${ops}<div class="txt">${esc(c.text)}</div></div>`}).join('')
+  :'<div class="cmtHint">还没有留言，听完留一句吧</div>';
+ const form=(commentsEnabled||owner)
+  ?`<div class="cmtForm2"><input class="nm" id="cmtName${s.i}" placeholder="昵称（可不填）" maxlength="20" value="${esc(nameVal)}" oninput="saveDraft(${s.i})">
+<input class="tx" id="cmtText${s.i}" placeholder="好听吗？写下你的感受…" maxlength="200" value="${esc(draft.text||'')}" oninput="saveDraft(${s.i})" onkeydown="if(event.key==='Enter')postComment(${s.i})">
+<button class="btn" onclick="postComment(${s.i})">发送</button></div>`
+  :'<div class="cmtHint">🔒 评论已由站主关闭</div>';
+ const admin=owner?`<div class="cmtAdminRow"><span>👑 站主管理</span><button onclick="toggleCommentsEnabled()">${commentsEnabled?'🚫 关闭评论区':'✅ 开放评论区'}</button></div>`:'';
+ return `<div class="songExtra" id="extra${s.i}" onclick="event.stopPropagation()">
+<div class="cmtHint">💬 《${esc(s.title)}》· 好听就鼓励一下</div>
+<div class="reacts">${reacts}</div>${admin}
+<div class="songCmtList">${items}</div>${form}
+<div class="cmtMsg" id="cmtMsg${s.i}">${esc(cmtMsgText)}</div></div>`;
+}
+function saveDraft(i){const song=songs[i];if(!song)return;
+ cmtDrafts[songKey(song)]={name:($('cmtName'+i)||{}).value||'',text:($('cmtText'+i)||{}).value||''}}
+function toggleSongComments(i){
+ const song=songs[i];if(!song)return;const k=songKey(song);
+ openCmtKey=(openCmtKey===k)?null:k;cmtMsgText='';render();
+ if(openCmtKey){loadReacts(song);
+  const ex=$('extra'+i);if(ex)ex.scrollIntoView({behavior:'smooth',block:'nearest'})}
+}
+function renderComments(){
+ /* 更新每首评论数徽标 */
+ const counts=commentCountMap();
+ songs.forEach((song,i)=>{const b=$('cmtBadge'+i);if(!b)return;
+  const n=(counts[songKey(song)]||0)+(counts['title:'+song.title]||0);
+  b.textContent=n;b.style.display=n?'':'none'});
+ /* 更新已展开的那首（保留输入焦点与草稿） */
+ if(!openCmtKey)return;
+ const i=songs.findIndex(x=>songKey(x)===openCmtKey);if(i<0)return;
+ const ex=$('extra'+i);if(!ex)return;
+ const active=document.activeElement,aid=active&&active.id;
+ if(aid==='cmtName'+i||aid==='cmtText'+i)saveDraft(i);
+ ex.outerHTML=songExtraHtml({...songs[i],i});
+ if(aid){const el=$(aid);if(el){el.focus();
+  try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}}}
 }
 async function saveCommentsRemote(mutator,okMsg){
  const token=ownerToken();
- if(!token){$('cmtMsg').textContent='需要站主令牌才能管理评论';return false}
- try{$('cmtMsg').textContent='正在同步到网站…';
+ if(!token){cmtMsgText='需要站主令牌才能管理评论';renderComments();return false}
+ try{cmtMsgText='正在同步到网站…';renderComments();
   let cur={enabled:commentsEnabled,comments:remoteComments},sha;
   try{const j=await gh('comments.json',token,'GET');sha=j.sha;
    cur=parseCommentsData(JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,''))))))}catch(e){}
@@ -1159,12 +1291,12 @@ async function saveCommentsRemote(mutator,okMsg){
    content:btoa(unescape(encodeURIComponent(JSON.stringify(
     {enabled:cur.enabled,comments:cur.comments.slice(0,500)},null,2))))});
   remoteComments=cur.comments;commentsEnabled=cur.enabled;
-  localStorage.setItem('gh_token',token);renderComments();
-  $('cmtMsg').textContent=okMsg;setTimeout(loadComments,30000);return true;
- }catch(e){$('cmtMsg').textContent='同步失败：'+e.message+'（令牌无效或无权限）';return false}
+  localStorage.setItem('gh_token',token);cmtMsgText=okMsg;renderComments();render();
+  setTimeout(loadComments,30000);return true;
+ }catch(e){cmtMsgText='同步失败：'+e.message+'（令牌无效或无权限）';renderComments();return false}
 }
 function localMutate(id,fn){
- const local=JSON.parse(localStorage.getItem('comments')||'[]');
+ let local=[];try{local=JSON.parse(localStorage.getItem('comments')||'[]')}catch(e){}
  const i=local.findIndex(c=>c.id===id);if(i<0)return false;
  fn(local,i);localStorage.setItem('comments',JSON.stringify(local));return true;
 }
@@ -1175,7 +1307,7 @@ async function shieldComment(id,hide){
  if(inRemote)await saveCommentsRemote(cur=>{
    const c=cur.comments.find(x=>x.id===id);if(c)c.hidden=hide},
    hide?'已屏蔽该评论，约1分钟后访客看不到':'已恢复该评论');
- else{renderComments();$('cmtMsg').textContent=hide?'已屏蔽（本机留言）':'已恢复（本机留言）'}
+ else{cmtMsgText=hide?'已屏蔽（本机留言）':'已恢复（本机留言）';renderComments()}
 }
 async function deleteComment(id){
  if(!isOwner()||!confirm('确定删除这条评论吗？删除后不可恢复。'))return;
@@ -1183,7 +1315,7 @@ async function deleteComment(id){
  localMutate(id,(l,i)=>l.splice(i,1));
  if(inRemote)await saveCommentsRemote(cur=>{
    cur.comments=cur.comments.filter(x=>x.id!==id)},'评论已删除，约1分钟后所有人刷新可见');
- else{renderComments();$('cmtMsg').textContent='评论已删除（本机留言）'}
+ else{cmtMsgText='评论已删除（本机留言）';renderComments()}
 }
 async function toggleCommentsEnabled(){
  if(!isOwner())return;
@@ -1192,24 +1324,65 @@ async function toggleCommentsEnabled(){
  await saveCommentsRemote(cur=>{cur.enabled=target},
   target?'评论区已开放':'评论区已关闭，访客不能再评论，约1分钟后生效');
 }
-async function postComment(){
- if(!commentsEnabled&&!isOwner()){$('cmtMsg').textContent='🔒 评论区已由站主关闭';return}
- const text=$('cmtText').value.trim();if(!text)return;
- const name=$('cmtName').value.trim()||'听众';
- localStorage.setItem('cmtName',name);
+async function postComment(i){
+ const song=songs[i];if(!song)return;
+ if(!commentsEnabled&&!isOwner()){cmtMsgText='🔒 评论区已由站主关闭';renderComments();return}
+ const text=(($('cmtText'+i)||{}).value||'').trim();if(!text)return;
+ const name=(($('cmtName'+i)||{}).value||'').trim()||'听众';
+ if(name!=='听众')localStorage.setItem('cmtName',name);
  const c={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),name,text,
-  song:idx>=0?songs[idx].title:'',ts:Date.now()};
- const local=JSON.parse(localStorage.getItem('comments')||'[]');local.unshift(c);
+  song:song.title,songKey:songKey(song),ts:Date.now()};
+ let local=[];try{local=JSON.parse(localStorage.getItem('comments')||'[]')}catch(e){}
+ local.unshift(c);
  localStorage.setItem('comments',JSON.stringify(local.slice(0,200)));
- $('cmtText').value='';renderComments();
+ cmtDrafts[songKey(song)]={name:name==='听众'?'':name,text:''};
+ cmtMsgText='留言成功 🎉';renderComments();
  if(ownerToken()){
   const ok=await saveCommentsRemote(cur=>{cur.comments.unshift(c)},
    '留言已同步，约1分钟后所有人可见 🎉');
-  if(!ok)$('cmtMsg').textContent='留言已存本机，同步失败（见上）';
- }else $('cmtMsg').textContent='留言成功（保存在本机）';
+  if(!ok){cmtMsgText='留言已存本机，同步失败（见上）';renderComments()}
+ }
 }
-$('cmtName').value=localStorage.getItem('cmtName')||'';
-$('token').addEventListener('input',()=>{renderComments();refreshLyricEditBtn()});
+/* ===== 歌词合作投稿：你提供歌词，我来谱曲 =====
+   存储边界：投稿只存提交者本机浏览器，提交后生成文本可复制/分享发给站主；
+   站主在本机提交或收到后，可在站主视图查看本机投稿列表。
+   联系方式不写入公开仓库，避免公开泄露；无后端时访客投稿无法自动汇总到站主。 */
+function collabList(){try{return JSON.parse(localStorage.getItem('collabSubs')||'[]')}catch(e){return[]}}
+function openCollab(){$('collabSheet').classList.add('open');renderCollabOwner();
+ try{$('collabName').value=localStorage.getItem('cmtName')||''}catch(e){}}
+function closeCollab(){$('collabSheet').classList.remove('open')}
+function renderCollabOwner(){
+ const box=$('collabOwner');if(!box)return;
+ if(!isOwner()){box.innerHTML='';return}
+ const list=collabList();
+ box.innerHTML='<h4 style="margin:16px 0 4px">👑 站主查看 · 本机收到的歌词投稿（'+list.length+'）</h4>'
+  +(list.length?list.map((c,i)=>`<div class="collabItem"><span class="who">${esc(c.name||'匿名')}</span><span class="when">${new Date(c.ts).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}${c.contact?' · '+esc(c.contact):''}</span><span class="ops"><button onclick="copyCollab(${i})">复制</button><button onclick="deleteCollab(${i})">删除</button></span><div class="txt">${esc(c.lyrics)}</div></div>`).join('')
+  :'<div class="cmtHint">暂无投稿。访客提交后会复制文本发给你，你也可以让对方直接发微信。</div>');
+}
+async function copyCollab(i){const c=collabList()[i];if(!c)return;
+ const t='🎼 歌词合作投稿\n称呼：'+(c.name||'匿名')+'\n联系方式：'+(c.contact||'未填')+'\n歌词：\n'+c.lyrics;
+ const ok=await copyText(t);$('collabMsg').textContent=ok?'✅ 已复制，可粘贴发送':'请长按手动复制'}
+function deleteCollab(i){if(!isOwner()||!confirm('删除这份投稿吗？'))return;
+ const list=collabList();list.splice(i,1);
+ localStorage.setItem('collabSubs',JSON.stringify(list));renderCollabOwner()}
+async function submitCollab(){
+ const lyrics=$('collabLyrics').value.trim();
+ if(!lyrics){$('collabMsg').textContent='先把歌词写上吧 🎼';return}
+ const sub={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),
+  name:$('collabName').value.trim(),contact:$('collabContact').value.trim(),
+  lyrics,ts:Date.now()};
+ const list=collabList();list.unshift(sub);
+ localStorage.setItem('collabSubs',JSON.stringify(list.slice(0,100)));
+ const t='🎼 歌词合作投稿\n称呼：'+(sub.name||'匿名')+'\n联系方式：'+(sub.contact||'未填')+'\n歌词：\n'+sub.lyrics;
+ const ok=await copyText(t);
+ $('collabMsg').textContent=ok?'✅ 已提交并复制，请粘贴发给 Zack（微信等），我们合作一首原创音乐 🎼':'✅ 已提交，请截图或复制歌词发给 Zack 🎼';
+ $('collabLyrics').value='';renderCollabOwner();
+ if(navigator.share){try{await navigator.share({title:'歌词合作投稿',text:t})}catch(e){}}
+}
+let _wasOwner=isOwner();
+$('token').addEventListener('input',()=>{const now=isOwner();
+ renderComments();refreshLyricEditBtn();renderCollabOwner();
+ if(now!==_wasOwner){_wasOwner=now;render()}});
 loadComments();
 /* ===== 12 歌词海报 ===== */
 let posterBlob=null,posterKind='full';
