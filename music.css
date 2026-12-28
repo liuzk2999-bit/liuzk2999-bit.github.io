@@ -21,7 +21,6 @@
 .cmtForm{display:flex;gap:8px;margin-top:12px}.cmtForm input{flex:1;padding:10px;border:1px solid #ddd;border-radius:10px;min-width:0}
 .installSteps{text-align:left;line-height:2;font-size:15px;color:#444}
 .installSteps b{color:#18574e}
-#posterWrap{display:none;text-align:center;margin-top:12px}#posterWrap img{max-width:100%;border-radius:14px;box-shadow:0 6px 24px #0003}
 .shareGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
 .shareOpt{border:1px solid #e7dde2;background:linear-gradient(135deg,#f8f1f0,#f2ecdd 45%,#e6ece2);border-radius:16px;padding:16px 10px;font-size:15px;font-weight:700;color:#6b4a52;cursor:pointer;line-height:1.5}
 .shareOpt small{display:block;font-size:11px;font-weight:400;color:#999;margin-top:3px}
@@ -195,7 +194,6 @@ dialog::backdrop{background:#112e2266}dialog h3{margin-top:0}#op2{color:var(--ru
 .sheetBox p{line-height:1.7}
 #shareGuide,#shareUrl{overflow-wrap:anywhere}
 .sheetBox h4{margin:16px 0 6px}
-#posterWrap img{max-width:100%}
 @media(max-width:360px){.shareOpt{font-size:12px}.shareOpt small{font-size:10px}.listHead{font-size:11px}.listHead #sortBtn{gap:3px}}
 @media(min-width:721px) and (max-width:800px){.extras button{width:32px}#qualityBtn{padding:0 6px}}
 .collabEntry{color:var(--green);font-size:13px;font-weight:600;margin-left:5px;border-left:1px solid #cfd7cf;border-radius:0;padding-left:14px;min-height:24px}
@@ -222,6 +220,9 @@ dialog::backdrop{background:#112e2266}dialog h3{margin-top:0}#op2{color:var(--ru
 @media(max-width:375px){#clearFilters:not([hidden]) ~ #sortBtn{font-size:11px}.listHead:has(#clearFilters:not([hidden])) .collabEntry{display:none}.track .plays{display:none}}
 
 /* 歌词在正在播放歌曲下方展开 */
-#lyricPanel.inlineLyrics{margin:0;padding:14px 18px 16px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:linear-gradient(180deg,#f3f7f2,#fff);box-shadow:inset 3px 0 0 var(--green)}
-#lyricPanel.inlineLyrics .lyrics{max-height:280px}
-@media(max-width:720px){#lyricPanel.inlineLyrics{padding:12px 10px}#lyricPanel.inlineLyrics .lyrics{max-height:240px}}
+#lyricPanel.inlineLyrics{margin:0;padding:8px 14px 10px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:linear-gradient(180deg,#f3f7f2,#fff);box-shadow:inset 3px 0 0 var(--green)}
+#lyricPanel.inlineLyrics h3{font-size:14px;margin:0}
+#lyricPanel.inlineLyrics .lyrics{max-height:190px;padding:4px}
+#lyricPanel .lyricBtns{margin:6px 0 0;display:flex;gap:8px;flex-wrap:wrap}
+#lyricPanel .lyricBtns button{font-size:12px;padding:5px 10px}
+@media(max-width:720px){#lyricPanel.inlineLyrics{padding:8px 10px}#lyricPanel.inlineLyrics .lyrics{max-height:170px}}

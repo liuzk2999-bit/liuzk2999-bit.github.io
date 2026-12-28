@@ -357,7 +357,6 @@ function placeLyricPanel(){
 function refreshLyricEditBtn(){const b=$('lyricEditBtn');if(b)b.style.display=(typeof isOwner==='function'&&isOwner())?'':'none'}
 function setupLyrics(song){
  lyricPanelIdx=songs.indexOf(song);
- $('posterWrap').style.display='none';
  const panel=$('lyricPanel'),box=$('lyrics');
  refreshLyricEditBtn();
  if(!song.lyrics){lyricLines=[];lyricTimes=[];
@@ -1192,7 +1191,7 @@ $('cmtName').value=localStorage.getItem('cmtName')||'';
 loadComments();
 /* ===== 12 歌词海报 ===== */
 let posterBlob=null,posterKind='full';
-function pickLyric(i){selectedLyric=lyricLines[i]||'';makePoster()}
+function pickLyric(i){selectedLyric=lyricLines[i]||''}
 function wrapPosterLine(x,text,maxW){const rows=[];let row='';[...text].forEach(ch=>{if(row&&x.measureText(row+ch).width>maxW){rows.push(row);row=ch}else row+=ch});if(row)rows.push(row);return rows.length?rows:['']}
 function makeFullPoster(){
  const lines=lyricLines.map(l=>(l||'').trim()).filter(Boolean);
@@ -1246,9 +1245,7 @@ function makeFullPoster(){
  x.font='36px sans-serif';x.fillStyle='#8a737d';
  x.fillText('liuzk2999-bit.github.io',W/2,fy+66);
  x.fillText('免登录 · 点开即听',W/2,fy+122);
- cv.toBlob(b=>{posterBlob=b;$('posterImg').src=URL.createObjectURL(b);
-  $('posterWrap').style.display='block';
-  $('posterWrap').scrollIntoView({behavior:'smooth',block:'center'})},'image/png');
+ cv.toBlob(b=>{posterBlob=b;downloadPoster()},'image/png');
 }
 function makePoster(){
  posterKind='single';
@@ -1277,9 +1274,7 @@ function makePoster(){
  x.font='36px sans-serif';x.fillStyle='#ffffffcc';
  x.fillText('liuzk2999-bit.github.io',540,1240);
  x.fillText('免登录 · 点开即听',540,1300);
- cv.toBlob(b=>{posterBlob=b;$('posterImg').src=URL.createObjectURL(b);
-  $('posterWrap').style.display='block';
-  $('posterWrap').scrollIntoView({behavior:'smooth',block:'center'})},'image/png');
+ cv.toBlob(b=>{posterBlob=b;downloadPoster()},'image/png');
 }
 async function sharePoster(){
  if(!posterBlob)return makePoster();

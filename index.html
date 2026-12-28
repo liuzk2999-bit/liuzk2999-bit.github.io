@@ -55,10 +55,9 @@
  </section>
  <button class="backTop" title="回到顶部" aria-label="回到顶部" id="backTop" onclick="scrollTo({top:0,behavior:'smooth'})" hidden><i data-icon="up"></i></button>
 <div class="panel" id="lyricPanel" style="display:none"><h3 id="lyricTitle">歌词</h3>
-<p style="margin:0 0 6px">逐字同步中 · 点任意一句生成单句海报，或生成完整歌词长图</p>
 <div class="lyrics" id="lyrics"></div>
-<p><button class="btn" onclick="makeFullPoster()">🖼 完整歌词海报长图</button>
-<button class="btn2" onclick="makePoster()">单句海报</button>
+<p class="lyricBtns"><button class="btn2" onclick="makeFullPoster()">保存完整歌词长图</button>
+<button class="btn2" onclick="makePoster()">保存单句海报</button>
 <button class="btn2" id="lyricEditBtn" style="display:none" onclick="openLyricEditor(idx)">✏️ 修改歌词（站主）</button></p>
 <div id="lyricEditor" style="display:none;text-align:left">
 <p style="color:#999;font-size:12px;line-height:1.7;margin:4px 0">👑 站主歌词修改器：直接改错字，保留每行开头的 [分:秒] 时间轴不要动，同步滚动才准确。保存后同步上传，准确歌词立即显示，约1分钟后所有人刷新可见。</p>
@@ -66,8 +65,7 @@
 <p><button class="btn" onclick="saveLyrics()">💾 保存并同步歌词</button>
 <button class="btn2" onclick="closeLyricEditor()">取消</button></p>
 <div id="lyricMsg" style="color:#18574e;font-size:13px"></div></div>
-<div id="posterWrap"><img id="posterImg" alt="歌词海报"><p><button class="btn" onclick="sharePoster()">分享海报</button>
-<button class="btn2" onclick="downloadPoster()">保存图片</button></p></div></div>
+</div>
 
 <div class="sheet" id="noteSheet" onclick="if(event.target===this)closeNotes()"><div class="sheetBox" role="dialog" aria-label="单曲留言与鼓励">
 <div class="panel" id="commentPanel"><div class="noteHead"><h3 id="noteTitle">听歌笔记</h3><button onclick="closeNotes()">关闭</button></div>
