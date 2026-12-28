@@ -322,6 +322,7 @@ h1{background:none;-webkit-background-clip:initial;background-clip:initial;color
 <div class="sheet" id="collabSheet" onclick="if(event.target===this)closeCollab()">
 <div class="sheetBox"><h3>🎼 合作一首原创音乐</h3>
 <div class="hint">你提供歌词，我可以帮你来谱曲</div>
+<p style="text-align:center;margin:4px 0 10px"><button class="btn2" onclick="copyWeChat()">💬 微信号 lzk626 · 点此复制</button></p>
 <textarea id="collabLyrics" placeholder="把你的歌词写在这里…" maxlength="3000"></textarea>
 <input id="collabName" placeholder="你的称呼（可不填）" maxlength="30">
 <input id="collabContact" placeholder="联系方式：微信 / 手机 / 邮箱（方便站主联系你）" maxlength="60">
@@ -1348,6 +1349,8 @@ async function postComment(i){
    站主在本机提交或收到后，可在站主视图查看本机投稿列表。
    联系方式不写入公开仓库，避免公开泄露；无后端时访客投稿无法自动汇总到站主。 */
 function collabList(){try{return JSON.parse(localStorage.getItem('collabSubs')||'[]')}catch(e){return[]}}
+async function copyWeChat(){const ok=await copyText('lzk626');
+ $('collabMsg').textContent=ok?'✅ 微信号 lzk626 已复制，去微信添加好友吧':'微信号：lzk626（请手动复制）'}
 function openCollab(){$('collabSheet').classList.add('open');renderCollabOwner();
  try{$('collabName').value=localStorage.getItem('cmtName')||''}catch(e){}}
 function closeCollab(){$('collabSheet').classList.remove('open')}
@@ -1375,7 +1378,7 @@ async function submitCollab(){
  localStorage.setItem('collabSubs',JSON.stringify(list.slice(0,100)));
  const t='🎼 歌词合作投稿\n称呼：'+(sub.name||'匿名')+'\n联系方式：'+(sub.contact||'未填')+'\n歌词：\n'+sub.lyrics;
  const ok=await copyText(t);
- $('collabMsg').textContent=ok?'✅ 已提交并复制，请粘贴发给 Zack（微信等），我们合作一首原创音乐 🎼':'✅ 已提交，请截图或复制歌词发给 Zack 🎼';
+ $('collabMsg').textContent=ok?'✅ 已提交并复制，请粘贴发给 Zack（微信 lzk626），我们合作一首原创音乐 🎼':'✅ 已提交，请截图或复制歌词发给 Zack 🎼';
  $('collabLyrics').value='';renderCollabOwner();
  if(navigator.share){try{await navigator.share({title:'歌词合作投稿',text:t})}catch(e){}}
 }
