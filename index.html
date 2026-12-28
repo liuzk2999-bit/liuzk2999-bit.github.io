@@ -858,13 +858,17 @@ function probeDuration(it){return new Promise(res=>{const a=document.createEleme
  const fin=v=>{if(done)return;done=true;URL.revokeObjectURL(url);res(v)};
  a.preload='metadata';a.onloadedmetadata=()=>fin(isFinite(a.duration)?a.duration:0);
  a.onerror=()=>fin(0);setTimeout(()=>fin(0),4000);a.src=url})}
+function cleanSongTitle(t){t=String(t||'').replace(/^(Untitled|untitled)/,'').replace(/[《》「」『』【】]/g,'');
+ t=t.replace(/\(Remastered\)/gi,'重制版').replace(/\(Male Vocal[^)]*\)/gi,'男声版').replace(/Rock Bloom/gi,'摇滚版').replace(/\bpop\b/gi,'流行版');
+ t=t.replace(/[（(][^）)]*[）)]/g,'').replace(/[A-Za-z0-9]+/g,'').replace(/[\s，。、；：·—\-_!！?？…/\\|]+/g,'');
+ return t.trim()||'未命名'}
 async function scanFiles(fileList){
  const all=[...fileList];if(!all.length)return;
  const audio=all.filter(isAudioFile),skipped=all.length-audio.length;
  audio.sort((a,b)=>String(a.webkitRelativePath||a.name).localeCompare(String(b.webkitRelativePath||b.name),'zh',{numeric:true}));
  const seq=++scanSeq;
  const items=audio.map(f=>({file:f,ext:extOf(f.name),path:f.webkitRelativePath||'',
-  title:f.name.replace(/\.[^.]+$/,''),hash:'',kind:'',label:'',note:'',dur:0,checked:true,state:''}));
+  title:cleanSongTitle(f.name.replace(/\.[^.]+$/,'')),hash:'',kind:'',label:'',note:'',dur:0,checked:true,state:''}));
  upQueue=upQueue.concat(items);
  $('scanSummary').innerHTML='扫描 <b>'+all.length+'</b> 个文件 · 识别音频 <b>'+audio.length+'</b> 首'+(skipped?' · 忽略非音频 '+skipped+' 个':'')+' · 正在匹配歌名 / 大小 / 哈希…';
  renderQueue();
