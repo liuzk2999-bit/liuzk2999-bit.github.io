@@ -281,6 +281,31 @@ h1{background:none;-webkit-background-clip:initial;background-clip:initial;color
 .collabItem .when{font-size:11px;color:#bbb;margin-left:8px}
 .collabItem .txt{font-size:14px;line-height:1.65;margin-top:4px;white-space:pre-wrap;word-break:break-word}
 .collabItem .ops button{border:0;background:var(--fill);color:var(--label2);border-radius:999px;padding:2px 10px;font-size:11px;margin-left:6px;cursor:pointer}
+
+/* 照片色彩度：鲜艳饱和蓝紫/橙/蓝/彩虹/红绿/粉，白底明亮 */
+:root{--sys-blue:#007aff;--vivid-orange:#ff6a00;--vivid-pink:#ff2d92;--rainbow:linear-gradient(90deg,#ff2d20,#ff7a00,#ffc400,#00c853,#00b8d9,#007aff,#7c4dff,#ff2d92)}
+body{background:#fff;background-image:radial-gradient(720px 420px at 8% -6%,rgba(0,122,255,.10),transparent 62%),radial-gradient(640px 420px at 102% 4%,rgba(255,45,146,.08),transparent 60%);background-attachment:fixed}
+header{background:rgba(255,255,255,.92)}
+.logo,.heroCover{background:linear-gradient(145deg,#00a2ff,#007aff 38%,#5e5ce6 68%,#bf5af2);box-shadow:0 7px 18px rgba(0,122,255,.38),inset 0 1px 0 rgba(255,255,255,.5)}
+.sharebtn{background:linear-gradient(90deg,#eaf4ff,#f3eaff);color:#007aff;box-shadow:none;font-weight:700}
+.tabs span.on{color:#111;border-bottom:3px solid #007aff}
+.hero,.totalBar{position:relative;overflow:hidden;background:#fff;border:1px solid #f0f0f3;box-shadow:0 8px 24px rgba(31,45,80,.08)}
+.hero::before,.totalBar::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--rainbow)}
+.hero>div:last-child>div:first-child{color:#ff6a00;background:#fff1e6}
+.totalBar .tl{color:#111}.totalBar .digit{background:linear-gradient(180deg,#3a3a3c,#111 52%,#000);border-radius:7px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.12),0 3px 8px rgba(0,0,0,.28)}
+.collabEntry{background:linear-gradient(120deg,#fff0f6,#ffe3ef 55%,#fff7fa);border:1px solid #ffd0e2;color:#1c1c1e;box-shadow:0 8px 22px rgba(255,45,146,.12)}
+#installMainBtn{background:linear-gradient(100deg,#ff7a00,#ff5e00);box-shadow:0 8px 20px rgba(255,106,0,.36);font-weight:800}
+.actions .btn{background:linear-gradient(100deg,#0a84ff,#007aff);box-shadow:0 8px 20px rgba(0,122,255,.34);font-weight:800}
+.listHead .pa,.play{background:linear-gradient(145deg,#0a84ff,#007aff 55%,#5e5ce6);box-shadow:0 7px 18px rgba(0,122,255,.36)}
+.heatbar i{background:var(--rainbow);background-size:220px 100%}
+.progress i{background:var(--rainbow)}
+.song{border-left-width:4px}
+.cover{color:#fff;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.22)}
+.bigPlay{box-shadow:0 5px 14px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.55)}
+.heart.on{color:#ff2d55}
+.lyric-line.on{background:#eef6ff}.lyric-line.on .ch.sung{color:#007aff}
+.lyric-line.on::after{background:repeating-linear-gradient(90deg,#ff2d20 0 14px,transparent 14px 22px,#ffc400 22px 36px,transparent 36px 44px,#00c853 44px 58px,transparent 58px 66px,#007aff 66px 80px,transparent 80px 88px);background-size:88px 3px}
+.uploadFab{background:linear-gradient(145deg,#00a2ff,#5e5ce6 55%,#ff2d92)}
 </style></head><body>
 <header>
 <div class="top"><div class="logo">♪</div>
@@ -309,7 +334,7 @@ h1{background:none;-webkit-background-clip:initial;background-clip:initial;color
 <div class="list"><div class="listHead"><button class="pa" onclick="playAll()">▶</button>
 <b id="listTitle">播放全部</b><span style="color:#999" id="listCount"></span>
 <button class="btn2" id="sortBtn" style="margin-left:auto;padding:4px 10px;font-size:12px" onclick="cycleSort()">排序：播放量</button></div>
-<div style="padding:8px 16px 2px;font-size:11px;color:#999">🌈 热度色彩：<span style="color:#b76e79;font-weight:700">红橙金 = 播放多</span> → <span style="color:#7e9a7c">绿</span> → <span style="color:#6f929e">青蓝</span> → <span style="color:#8b7fa8;font-weight:700">紫 = 播放少</span></div><div id="list"><div class="empty">加载歌单…</div></div></div>
+<div style="padding:8px 16px 2px;font-size:11px;color:#999">🌈 热度色彩：<span style="color:#ff2d20;font-weight:700">红橙金 = 播放多</span> → <span style="color:#00a651">绿</span> → <span style="color:#0091ea">青蓝</span> → <span style="color:#7c4dff;font-weight:700">紫 = 播放少</span></div><div id="list"><div class="empty">加载歌单…</div></div></div>
 
 <div id="lyricHome"><div class="panel" id="lyricPanel" style="display:none"><h3 id="lyricTitle">歌词</h3>
 <div class="lyrics" id="lyrics"></div>
@@ -500,7 +525,7 @@ function cycleSort(){sortMode=sortMode==='plays'?'newest':'plays';render();
  msg(sortMode==='plays'?'已按播放次数排序，点击播放最多的在最上面':'已按最新上传排序')}
 const A=document.getElementById('audio'),$=id=>document.getElementById(id);
 const fmt=s=>isNaN(s)?'0:00':Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-const COLORS=['#5f7161','#a98a5b','#5d6d7e','#7d6f8f','#007aff','#6f8575','#6b7280'];
+const COLORS=['#ff2d20','#ff7a00','#ffc400','#00c853','#00b8d9','#007aff','#7c4dff','#ff2d92'];
 const color=i=>COLORS[i%COLORS.length];
 /* 热度着色：播放越多越暖越浓（红橙金），越少越冷（青蓝紫），彩虹过渡 */
 function heatOf(song,rank,total){
@@ -512,7 +537,7 @@ function heatHue(h){ /* 0=紫265 → 1=红5，途经蓝青绿黄橙 */
  const stops=[[0,265],[.25,215],[.45,175],[.62,130],[.78,52],[.9,30],[1,5]];
  for(let k=1;k<stops.length;k++){if(h<=stops[k][0]){const[a,ha]=stops[k-1],[b,hb]=stops[k];
   return ha+(hb-ha)*(h-a)/(b-a)}}return 5}
-const heatColor=(h,l)=>`hsl(${heatHue(h).toFixed(0)} ${(20+h*24).toFixed(0)}% ${l||45}%)`;
+const heatColor=(h,l)=>`hsl(${heatHue(h).toFixed(0)} ${(78+h*20).toFixed(0)}% ${l||45}%)`;
 const heatGrad=h=>`linear-gradient(135deg,${heatColor(Math.min(1,h+.18),52)},${heatColor(h,42)})`;
 let songsSig='';const lyricOverrides={};
 async function load(){try{const r=await fetch('songs.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const data=await r.json();const sig=JSON.stringify(data);
