@@ -322,6 +322,34 @@ header{background:rgba(255,255,255,.92)}
 .cmtBadge{top:1px;right:0}
 @media(max-width:480px){.bigPlay{width:36px;height:36px;font-size:15px}.heart{width:34px;height:38px;font-size:21px}}
 @media(max-width:360px){.bigPlay{width:34px;height:34px;font-size:14px}.heart{width:32px;height:36px;font-size:20px}}
+
+/* 卡通现代按键：圆润厚实、立体投影、按压回弹 */
+.btn,.btn2,.sharebtn,#installMainBtn,.chip,.react,.collabEntry,.upBtn{border-radius:999px;font-weight:800;letter-spacing:.01em;transition:transform .15s cubic-bezier(.34,1.56,.64,1),box-shadow .15s ease}
+.btn,.sharebtn,#installMainBtn,.upBtn{box-shadow:0 5px 0 rgba(0,0,0,.14),0 10px 20px rgba(0,122,255,.22),inset 0 2px 0 rgba(255,255,255,.55)}
+#installMainBtn{box-shadow:0 5px 0 #d65300,0 12px 22px rgba(255,106,0,.32),inset 0 2px 0 rgba(255,255,255,.55)}
+.actions .btn{box-shadow:0 5px 0 #005ecb,0 12px 22px rgba(0,122,255,.30),inset 0 2px 0 rgba(255,255,255,.55)}
+.btn2{background:#fff;border:2px solid #e8eef7;color:#007aff;box-shadow:0 4px 0 #e3eaf4,0 8px 16px rgba(31,45,80,.07)}
+.sharebtn{border:2px solid #dbeafe;box-shadow:0 4px 0 #dbeafe}
+.btn:active,.btn2:active,.sharebtn:active,#installMainBtn:active,.chip:active,.react:active{transform:translateY(3px) scale(.97);box-shadow:0 1px 0 rgba(0,0,0,.12)}
+.chip{border:2px solid #edf1f7;background:#fff;font-weight:700;box-shadow:0 3px 0 #e8edf5}
+.chip.on{border-color:transparent;box-shadow:0 4px 0 #005ecb,0 8px 16px rgba(0,122,255,.25)}
+.react{border:2px solid #ffe4ee;box-shadow:0 4px 0 #ffd6e6,0 8px 16px rgba(255,45,146,.10)}
+.collabEntry{border-radius:22px;border-width:2px;box-shadow:0 5px 0 #ffd0e2,0 12px 24px rgba(255,45,146,.12)}
+.collabEntry:active{transform:translateY(3px) scale(.99);box-shadow:0 1px 0 #ffd0e2}
+.hero,.totalBar{border-radius:22px;border-width:2px}
+.list,.panel{border-radius:26px}
+.search{border:2px solid #edf1f7;background:#f7f9fc;border-radius:999px}
+.search:focus{border-color:#7cc4ff}
+.tabs{background:#f1f5fb;border:2px solid #e8eef7}
+.tabs span.on{border-radius:999px;box-shadow:0 3px 0 #dbeafe,0 6px 12px rgba(0,122,255,.12)}
+.bigPlay{border:3px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.16),0 9px 18px rgba(0,0,0,.20)}
+.bigPlay:active{transform:translateY(2px) scale(.94)}
+.heart{transition:transform .15s cubic-bezier(.34,1.56,.64,1)}
+.heart:active{transform:scale(1.25)}
+.cover{border-radius:15px;border:2px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.12),0 8px 16px rgba(0,0,0,.16)}
+.logo,.heroCover{border:2px solid #fff}
+.listHead .pa,.play{border:3px solid #fff;box-shadow:0 4px 0 rgba(0,94,203,.45),0 10px 20px rgba(0,122,255,.30)}
+.totalBar .digit{border-radius:8px}
 </style></head><body>
 <header>
 <div class="top"><div class="logo">♪</div>
