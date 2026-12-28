@@ -1327,7 +1327,7 @@ let quality=localStorage.getItem('quality')||'high';
 function qualityLabel(){$('qualityBtn').textContent='音质：'+(quality==='high'?'高品质':'标准')}
 function cycleQuality(){quality=quality==='high'?'std':'high';localStorage.setItem('quality',quality);qualityLabel();
  msg(quality==='high'?'高品质：原文件直通播放，音质与原文件一致':'标准：省流量模式（无低码率版本时仍播原文件）');
- if(idx>=0&&!songs[idx].parts&&songs[idx].urlStd){const t=A.currentTime,was=!A.paused;play(idx,false);A.currentTime=t;if(!was)A.pause()}}
+ if(idx>=0&&!songs[idx].parts&&songs[idx].urlStd){const t=A.currentTime,was=!A.paused;play(idx,false);A.currentTime=t;if(!was){wantPlay=false;A.pause()}}}
 qualityLabel();
 /* ===== 8 定时关闭 / 睡眠模式 ===== */
 let sleepAt=0,sleepEndOfSong=false,sleepTimer=null,baseVol=1;
