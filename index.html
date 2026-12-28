@@ -350,6 +350,10 @@ header{background:rgba(255,255,255,.92)}
 .logo,.heroCover{border:2px solid #fff}
 .listHead .pa,.play{border:3px solid #fff;box-shadow:0 4px 0 rgba(0,94,203,.45),0 10px 20px rgba(0,122,255,.30)}
 .totalBar .digit{border-radius:8px}
+
+.totalBar .tl{display:flex;flex-direction:column;gap:1px;font-size:15px}
+.totalBar .tl small{font-size:11px;color:#8e8e93;font-weight:400}
+.totalBar .digit{background:linear-gradient(180deg,#3a3a3c 0,#1c1c1e 49%,#000 50%,#2c2c2e 100%)}
 </style></head><body>
 <header>
 <div class="top"><div class="logo">♪</div>
@@ -363,9 +367,10 @@ header{background:rgba(255,255,255,.92)}
 <div class="hero"><div class="heroCover" id="heroCover">♪</div>
 <div><div style="opacity:.8;font-size:12px">最新上传</div><h2 id="heroTitle">Zack原创音乐</h2>
 <div class="meta" id="heroMeta">免登录 · 点开即听 · 微信 / 朋友圈 / 各社交 App 可分享</div></div></div>
-<div class="totalBar" id="totalBar"><span class="tl">▶ 网站总播放</span><span class="digits" id="totalDigits"></span><span class="tu">次</span></div>
+<div class="totalBar" id="totalBar"><span class="tl">▶ 网站总播放<small>累计点播 · 听得最多的排在最前</small></span><span class="digits" id="totalDigits"></span><span class="tu">次</span></div>
 
 <div id="shareBanner"></div>
+<button class="collabEntry" onclick="openCollab()"><span class="collabIcon">🎼</span><span class="collabText"><b>你提供歌词，我可以帮你来谱曲</b><small>我们合作一首原创音乐 · 点这里投稿</small></span><span class="collabChevron">›</span></button>
 <div class="actions">
 <button id="installMainBtn" onclick="oneClickInstall()">📲 一键添加到主屏幕</button>
 <button class="btn" onclick="playAll()">▶ 播放全部</button>
@@ -373,7 +378,6 @@ header{background:rgba(255,255,255,.92)}
 <button class="btn2" onclick="openSleep()">⏰ 定时关闭<span id="sleepTag"></span></button>
 <button class="btn2" id="qualityBtn" onclick="cycleQuality()">音质：高品质</button>
 </div>
-<button class="collabEntry" onclick="openCollab()"><span class="collabIcon">🎼</span><span class="collabText"><b>你提供歌词，我可以帮你来谱曲</b><small>我们合作一首原创音乐 · 点这里投稿</small></span><span class="collabChevron">›</span></button>
 
 <div class="list"><div class="listHead"><button class="pa" onclick="playAll()">▶</button>
 <b id="listTitle">播放全部</b><span style="color:#999" id="listCount"></span>
@@ -613,7 +617,7 @@ function render(){
  if(q)shown=shown.filter(s=>(s.title+(s.lyrics||'')+(s.style||'')).includes(q));
  $('count').textContent=songs.length+' 首原创 · 免登录在线播放';
  const totalPlays=(globalTotal!==null)?globalTotal+pendingCount('total-plays'):songs.reduce((a,x)=>a+playCountOf(x),0);
- $('totalDigits').innerHTML=totalPlays.toLocaleString('en-US').split('').map(c=>c===','?'<span class="comma">,</span>':'<span class="digit">'+c+'</span>').join('');
+ $('totalDigits').innerHTML=String(totalPlays).padStart(6,'0').replace(/\B(?=(\d{3})+(?!\d))/g,',').split('').map(c=>c===','?'<span class="comma">,</span>':'<span class="digit">'+c+'</span>').join('');
  if(window._lastTotal!==undefined&&totalPlays>window._lastTotal){const tb=$('totalBar');tb.classList.remove('pop');void tb.offsetWidth;tb.classList.add('pop')}
  window._lastTotal=totalPlays;
  $('listCount').textContent='('+shown.length+')';
