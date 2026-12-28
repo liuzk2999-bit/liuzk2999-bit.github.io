@@ -353,18 +353,18 @@ const OWNER='liuzk2999-bit',REPO='liuzk2999-bit.github.io';
 let songs=[],idx=-1,tab='all',mode=localStorage.getItem('mode')||'seq';
 let sharedIdx=-1,sharedHandled=false;
 let favs=JSON.parse(localStorage.getItem('favs')||'[]');
-let sortMode=localStorage.getItem('sortMode')||'plays';
+let sortMode='plays'; /* 每次打开默认按实际点击播放次数排序，次数多自动在最上面 */
 let playCounts={};try{playCounts=JSON.parse(localStorage.getItem('playCounts')||'{}')}catch(e){}
 const songKey=s=>s.url||s.title;
 const playCountOf=s=>(+s.playCount||0)+(+playCounts[songKey(s)]||0);
+let pendingPlayCount=-1,playSeq=0; /* 待确认的实际点播：音频真正开始出声(playing)才计1次，不管听完与否 */
 function bumpPlay(i){const s=songs[i];if(!s)return;playCounts[songKey(s)]=(+playCounts[songKey(s)]||0)+1;
- try{localStorage.setItem('playCounts',JSON.stringify(playCounts))}catch(e){}}
+ try{localStorage.setItem('playCounts',JSON.stringify(playCounts))}catch(e){}render()}
 function sortedIdx(){return songs.map((s,i)=>i).sort((a,b)=>{
  if(sortMode==='plays'){const d=playCountOf(songs[b])-playCountOf(songs[a]);if(d)return d}
  const dd=String(songs[b].date||'').localeCompare(String(songs[a].date||''));return dd||a-b})}
-function cycleSort(){sortMode=sortMode==='plays'?'newest':'plays';
- localStorage.setItem('sortMode',sortMode);render();
- msg(sortMode==='plays'?'已按播放量排序，听得最多的在最前':'已按最新上传排序')}
+function cycleSort(){sortMode=sortMode==='plays'?'newest':'plays';render();
+ msg(sortMode==='plays'?'已按播放次数排序，点击播放最多的在最上面':'已按最新上传排序')}
 const A=document.getElementById('audio'),$=id=>document.getElementById(id);
 const fmt=s=>isNaN(s)?'0:00':Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const COLORS=['#5f7161','#a98a5b','#5d6d7e','#7d6f8f','#007aff','#6f8575','#6b7280'];
@@ -410,7 +410,7 @@ function render(){
  if(q)shown=shown.filter(s=>(s.title+(s.lyrics||'')+(s.style||'')).includes(q));
  $('count').textContent=songs.length+' 首原创 · 免登录在线播放';
  $('listCount').textContent='('+shown.length+')';
- $('sortBtn').textContent=sortMode==='plays'?'排序：播放量 🔥':'排序：最新上传';
+ $('sortBtn').textContent=sortMode==='plays'?'排序：播放次数 🔥':'排序：最新上传';
  const newest=songs.length?songs[sortedIdx().slice().sort((a,b)=>String(songs[b].date||'').localeCompare(String(songs[a].date||''))||a-b)[0]]:null;
  if(newest){$('heroTitle').textContent=newest.title;$('heroCover').textContent=(newest.title||'♪')[0];
   $('heroMeta').textContent=(newest.date||'')+' · 原创 AI 音乐';}
@@ -495,13 +495,13 @@ function preloadNext(){
   else{const a=new Audio();a.preload='auto';a.src=encodeURI(n.url)}
  }catch(e){}},2500);
 }
-async function play(i,count=true){if(!songs[i])return;idx=i;if(count)bumpPlay(i);try{history.replaceState(null,'',songShareUrl(i))}catch(e){}if(curPreset!=='原声'||curAmb!=='无')initAudio();
+async function play(i,count=true){if(!songs[i])return;const mySeq=++playSeq;idx=i;if(count)pendingPlayCount=i;else if(pendingPlayCount!==i)pendingPlayCount=-1;try{history.replaceState(null,'',songShareUrl(i))}catch(e){}if(curPreset!=='原声'||curAmb!=='无')initAudio();
  $('now').textContent=songs[i].title;$('nowMeta').textContent=(songs[i].style||'原创 AI 音乐')+' · '+modeName();
  const sc=$('spinCover');sc.textContent=(songs[i].title||'♪')[0];sc.style.background=heatGrad(heatOf(songs[i],0,songs.length));
  setupLyrics(songs[i]);updateMediaSession();
  if(songs[i].parts){
   if(!songs[i]._blob){msg('正在加载 '+songs[i].title+' …');
-   try{await assembleParts(songs[i])}catch(e){msg('歌曲加载失败，请检查网络后重试');return}msg('');}
+   try{await assembleParts(songs[i])}catch(e){if(mySeq===playSeq&&pendingPlayCount===i)pendingPlayCount=-1;msg('歌曲加载失败，请检查网络后重试');return}if(mySeq!==playSeq)return;msg('');}
   A.src=songs[i]._blob;
  }else A.src=encodeURI(quality==='std'&&songs[i].urlStd?songs[i].urlStd:songs[i].url);
  A.play().catch(()=>msg('请点播放按钮开始播放'));render();if(quality!=='std')preloadNext();renderComments()}
@@ -560,7 +560,8 @@ A.onplay=()=>{requestAnimationFrame(karaokeLoop);$('pp').textContent='⏸';$('sp
 A.onloadedmetadata=()=>updateMediaSession();
 A.onpause=()=>{$('pp').textContent='▶';$('spinCover').classList.remove('spinning');render();updateMediaSession()};
 A.onerror=()=>{if(A.src)msg('音频加载失败，请检查网络后重试')};
-A.onended=()=>{updateMediaSession();if(mode==='loop'){bumpPlay(idx);render();A.currentTime=0;A.play().catch(()=>{})}else next()};
+A.onplaying=()=>{if(pendingPlayCount>=0&&pendingPlayCount===idx){const i=pendingPlayCount;pendingPlayCount=-1;bumpPlay(i)}};
+A.onended=()=>{updateMediaSession();if(mode==='loop'){pendingPlayCount=idx;A.currentTime=0;A.play().catch(()=>{})}else next()};
 A.ontimeupdate=()=>{const nowMs=Date.now();if(nowMs-lastPosAt>5000){lastPosAt=nowMs;updateMediaSession()}syncLyrics();$('cur').textContent=fmt(A.currentTime);$('dur').textContent=fmt(A.duration);
  if(A.duration){$('seek').value=A.currentTime/A.duration*100;
  $('progFill').style.width=(A.currentTime/A.duration*100)+'%'}};
@@ -644,7 +645,7 @@ function shareSite(){openShareSheet({title:'Zack原创音乐',
 function msg(t){$('msg').textContent=t}
 function localPlay(i){const it=(typeof i==='number'&&upQueue[i])?upQueue[i]:(upQueue.find(x=>x.checked)||upQueue[0]);
  if(!it)return msg('先选择音频文件或文件夹');
- idx=-1;A.src=URL.createObjectURL(it.file);$('now').textContent='本地试听：'+it.title;updateMediaSession();A.play().catch(()=>msg('请点播放按钮开始播放'))}
+ playSeq++;idx=-1;pendingPlayCount=-1;A.src=URL.createObjectURL(it.file);$('now').textContent='本地试听：'+it.title;updateMediaSession();A.play().catch(()=>msg('请点播放按钮开始播放'))}
 /* ===== 音效：16 预设 + 环境音 + 均衡器 + 混响 ===== */
 const PRESETS={'原声':[0,0,0,0,0],'重低音':[9,5,0,-1,0],'人声增强':[-2,1,5,4,1],'明亮通透':[0,0,2,5,7],
 '流行':[4,2,-1,3,4],'摇滚':[6,3,-2,3,6],'爵士':[4,3,1,2,3],'古典':[3,2,0,2,4],
