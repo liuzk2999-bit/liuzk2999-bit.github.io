@@ -102,6 +102,14 @@ h1{font-size:19px;margin:0;flex:1;background:linear-gradient(90deg,#b76e79,#c48b
 .dupwarn{color:#d70015;font-weight:700}
 .heart{flex:none;width:30px;height:36px;padding:2px;font-size:17px;line-height:1}
 .playState{flex:none;width:18px;text-align:center}
+.bigPlay{flex:none;width:54px;height:54px;border:0;border-radius:50%;background:var(--heat,#007aff);color:#fff;font-size:23px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.5);-webkit-tap-highlight-color:transparent;touch-action:manipulation;padding:0 0 0 3px}
+.bigPlay:active{transform:scale(.93)}
+.bigPlay.paused{padding-left:0}
+@media(max-width:480px){.bigPlay{width:50px;height:50px;font-size:21px}}
+@media(max-width:360px){.bigPlay{width:46px;height:46px;font-size:19px}}
+#ownerManage{margin-top:14px;padding-top:12px;border-top:.5px solid var(--sep,#e5e5ea);text-align:left}
+#ownerManage h4{margin:0 0 8px;font-size:14px}
+#delSelect{width:100%;box-sizing:border-box;padding:11px;border:0;border-radius:13px;background:var(--fill,#f2f2f7);color:var(--label,#111);font:inherit;margin-bottom:8px}
 .cover{width:46px;height:46px}
 .num{width:16px}
 .top>div{min-width:0}
@@ -345,6 +353,9 @@ h1{background:none;-webkit-background-clip:initial;background-clip:initial;color
 <input type="password" id="token" placeholder="令牌">
 <p><button class="btn" id="publishBtn" onclick="publish()">发布选中歌曲</button>
 <button class="btn2" onclick="localPlay()">本地试听</button></p>
+<div id="ownerManage" style="display:none"><h4>站主管理 · 删除歌曲</h4>
+<select id="delSelect" aria-label="选择要删除的歌曲"></select>
+<button class="btn2" onclick="deleteSelectedSong()">🗑️ 删除选中歌曲</button></div>
 <div id="msg"></div></div>
 
 <button class="uploadFab" title="站主上传" aria-label="站主上传" onclick="toggleUpload()"></button>
@@ -551,9 +562,9 @@ function render(){
    <button class="heart" title="重命名" onclick="event.stopPropagation();renameSong(${s.i})">✏️</button>
    ${($('token')&&($('token').value.trim()||localStorage.getItem('gh_token')))?`<button class="heart" title="修改歌词（站主）" onclick="event.stopPropagation();openLyricEditor(${s.i})">📝</button>`:''}
    <button class="heart" title="分享这首歌" onclick="event.stopPropagation();shareSong(${s.i})">⤴</button>
-   ${($('token')&&($('token').value.trim()||localStorage.getItem('gh_token')))?`<button class="heart" title="删除歌曲（站主）" onclick="event.stopPropagation();deleteSong(${s.i})">🗑️</button>`:''}
-   <div class="playState" style="color:${hc}">${s.i===idx&&!A.paused?'⏸':'▶'}</div></div>${(typeof openCmtKey!=='undefined'&&openCmtKey===songKey(s)&&typeof songExtraHtml==='function')?songExtraHtml(s):''}</div>`}).join('')
+   <button class="bigPlay ${s.i===idx&&!A.paused?'paused':''}" title="播放" aria-label="播放《${s.title}》" onclick="event.stopPropagation();play(${s.i})">${s.i===idx&&!A.paused?'⏸':'▶'}</button></div>${(typeof openCmtKey!=='undefined'&&openCmtKey===songKey(s)&&typeof songExtraHtml==='function')?songExtraHtml(s):''}</div>`}).join('')
   :'<div class="empty">'+(tab==='fav'?'还没有收藏，点歌曲旁的 ♡ 收藏':'歌单正在上新，敬请期待 🎧')+'</div>';
+ if($('uploadPanel')&&$('uploadPanel').style.display!=='none'&&typeof refreshOwnerManage==='function')refreshOwnerManage();
 }
 $('q').oninput=render;
 /* 收藏按歌曲唯一标识(url)区分，同名歌曲互不串扰；旧版按歌名存的收藏迁移到同名第一首 */
@@ -694,7 +705,10 @@ A.ontimeupdate=()=>{const nowMs=Date.now();if(nowMs-lastPosAt>5000){lastPosAt=no
  $('progFill').style.width=(A.currentTime/A.duration*100)+'%'}};
 $('seek').oninput=e=>{if(A.duration)A.currentTime=e.target.value/100*A.duration};
 $('prog').onclick=e=>{if(A.duration)A.currentTime=e.offsetX/e.currentTarget.clientWidth*A.duration};
-function toggleUpload(){const p=$('uploadPanel');const open=p.style.display==='none';p.style.display=open?'block':'none';if(open)p.scrollIntoView({behavior:'smooth',block:'center'})}
+function refreshOwnerManage(){const m=$('ownerManage');if(!m)return;let owner=false;try{owner=(typeof isOwner==='function'&&isOwner())}catch(e){}m.style.display=owner?'block':'none';if(owner)renderOwnerDelete()}
+function renderOwnerDelete(){const sel=$('delSelect');if(!sel)return;const cur=sel.value;sel.innerHTML=songs.map((x,i)=>'<option value="'+i+'">'+String(x.title).replace(/[<>&"]/g,'')+(x.size?' · '+fmtSize(x.size):'')+'</option>').join('');if(cur&&songs[+cur])sel.value=cur}
+function deleteSelectedSong(){const sel=$('delSelect');if(!sel||sel.value===''){msg('先选择要删除的歌曲');return}deleteSong(+sel.value)}
+function toggleUpload(){const p=$('uploadPanel');const open=p.style.display==='none';p.style.display=open?'block':'none';if(open){refreshOwnerManage();p.scrollIntoView({behavior:'smooth',block:'center'})}}
 function songVersion(i){return songs.slice(0,i+1).filter(x=>x.title===songs[i].title).length}
 function songShareUrl(i){const s=songs[i];if(!s)return location.href.split('?')[0];
  const dup=songs.filter(x=>x.title===s.title).length>1;
@@ -1382,9 +1396,9 @@ async function submitCollab(){
  $('collabLyrics').value='';renderCollabOwner();
  if(navigator.share){try{await navigator.share({title:'歌词合作投稿',text:t})}catch(e){}}
 }
-let _wasOwner=isOwner();
+let _wasOwner=isOwner();refreshOwnerManage();
 $('token').addEventListener('input',()=>{const now=isOwner();
- renderComments();refreshLyricEditBtn();renderCollabOwner();
+ renderComments();refreshLyricEditBtn();renderCollabOwner();refreshOwnerManage();
  if(now!==_wasOwner){_wasOwner=now;render()}});
 loadComments();
 /* ===== 12 歌词海报 ===== */
