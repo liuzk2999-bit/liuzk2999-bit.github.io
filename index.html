@@ -366,10 +366,78 @@ let favs=JSON.parse(localStorage.getItem('favs')||'[]');
 let sortMode='plays'; /* 每次打开默认按实际点击播放次数排序，次数多自动在最上面 */
 let playCounts={};try{playCounts=JSON.parse(localStorage.getItem('playCounts')||'{}')}catch(e){}
 const songKey=s=>s.url||s.title;
-const playCountOf=s=>(+s.playCount||0)+(+playCounts[songKey(s)]||0);
+/* ===== 全站统一播放量：Abacus 免费计数 API（所有访客总和） =====
+   每首歌一个计数器 + 网站总播放一个计数器；实际出声才 hit。
+   限流 30次/10秒/IP：请求走调度队列（hit 优先），读数后台分批+本地缓存；
+   断网/失败的 hit 存本地队列稍后补报，显示含待补报数，不丢数。 */
+const ABACUS='https://abacus.jasoncameron.dev/hit/',ABACUS_GET='https://abacus.jasoncameron.dev/get/',AB_NS='zack-music-liuzk2999';
+function cyrb53(str,seed){let h1=0xdeadbeef^(seed||0),h2=0x41c6ce57^(seed||0);
+ for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}
+ h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+ h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+ return 4294967296*(2097151&h2)+(h1>>>0)}
+const globalKey=s=>'s-'+cyrb53(s.url||s.title,7).toString(16)+'-'+cyrb53(s.url||s.title,131).toString(16);
+let globalCounts={},globalTotal=null,globalStarted=false;
+try{const c=JSON.parse(localStorage.getItem('globalPlayCache')||'null');
+ if(c){globalCounts=c.counts||{};globalTotal=(typeof c.total==='number')?c.total:null}}catch(e){}
+let pendingHits=[];try{pendingHits=JSON.parse(localStorage.getItem('pendingGlobalHits')||'[]')}catch(e){}
+const pendingCount=k=>pendingHits.filter(x=>x===k).length;
+function savePending(){try{localStorage.setItem('pendingGlobalHits',JSON.stringify(pendingHits))}catch(e){}}
+function saveGlobalCache(){try{localStorage.setItem('globalPlayCache',JSON.stringify({counts:globalCounts,total:globalTotal,ts:Date.now()}))}catch(e){}}
+const abQueue=[];let abRunning=0;const abStarts=[];
+function abacusFetch(url,priority){return new Promise((resolve,reject)=>{
+ const task={url,resolve,reject};if(priority)abQueue.unshift(task);else abQueue.push(task);abPump()})}
+function abPump(){
+ while(abRunning<6&&abQueue.length){
+  const now=Date.now();while(abStarts.length&&now-abStarts[0]>10200)abStarts.shift();
+  if(abStarts.length>=26){setTimeout(abPump,10200-(now-abStarts[0])+50);return}
+  const task=abQueue.shift();abStarts.push(now);abRunning++;
+  const ctl=('AbortController' in window)?new AbortController():null;
+  const timer=ctl?setTimeout(()=>ctl.abort(),7000):null;
+  fetch(task.url,ctl?{signal:ctl.signal}:undefined).then(async r=>{
+   if(timer)clearTimeout(timer);
+   if(r.status===404){task.resolve(0);return}
+   if(r.status===429){abQueue.unshift(task);setTimeout(abPump,11000);return}
+   if(!r.ok)throw new Error(r.status);
+   const d=await r.json();task.resolve(+d.value||0);
+  }).catch(e=>{if(timer)clearTimeout(timer);task.reject(e)})
+  .finally(()=>{abRunning--;abPump()});
+ }}
+let flushingHits=false;
+async function flushHits(){
+ if(flushingHits||!pendingHits.length)return;flushingHits=true;
+ while(pendingHits.length){
+  const k=pendingHits[0];
+  try{const v=await abacusFetch(ABACUS+AB_NS+'/'+k,true);
+   pendingHits.shift();savePending();
+   if(k==='total-plays')globalTotal=v;else globalCounts[k]=v;
+   saveGlobalCache();render();
+  }catch(e){setTimeout(()=>{flushingHits=false;flushHits()},30000);return}
+ }
+ flushingHits=false;
+}
+let globalRenderTimer=null;
+function renderSoon(){if(globalRenderTimer)return;
+ globalRenderTimer=setTimeout(()=>{globalRenderTimer=null;render()},800)}
+async function loadGlobalCounts(){
+ if(globalStarted)return;globalStarted=true;flushHits();
+ try{globalTotal=await abacusFetch(ABACUS_GET+AB_NS+'/total-plays',true);
+  saveGlobalCache();render()}catch(e){}
+ let done=0;
+ songs.forEach(s=>{const k=globalKey(s);
+  abacusFetch(ABACUS_GET+AB_NS+'/'+k,false).then(v=>{
+   globalCounts[k]=v;done++;saveGlobalCache();renderSoon();
+   if(done>=songs.length)render();
+  }).catch(()=>{done++})});
+ setInterval(async()=>{try{globalTotal=await abacusFetch(ABACUS_GET+AB_NS+'/total-plays',true);
+  saveGlobalCache();render()}catch(e){}},60000);
+}
+const playCountOf=s=>{const k=globalKey(s);
+ if(k in globalCounts)return globalCounts[k]+pendingCount(k);
+ return (+s.playCount||0)+(+playCounts[songKey(s)]||0)+pendingCount(k)};
 let pendingPlayCount=-1,playSeq=0; /* 待确认的实际点播：音频真正开始出声(playing)才计1次，不管听完与否 */
-function bumpPlay(i){const s=songs[i];if(!s)return;playCounts[songKey(s)]=(+playCounts[songKey(s)]||0)+1;
- try{localStorage.setItem('playCounts',JSON.stringify(playCounts))}catch(e){}render()}
+function bumpPlay(i){const s=songs[i];if(!s)return;
+ pendingHits.push(globalKey(s));pendingHits.push('total-plays');savePending();render();flushHits()}
 function sortedIdx(){return songs.map((s,i)=>i).sort((a,b)=>{
  if(sortMode==='plays'){const d=playCountOf(songs[b])-playCountOf(songs[a]);if(d)return d}
  const dd=String(songs[b].date||'').localeCompare(String(songs[a].date||''));return dd||a-b})}
@@ -395,7 +463,7 @@ let songsSig='';const lyricOverrides={};
 async function load(){try{const r=await fetch('songs.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const data=await r.json();const sig=JSON.stringify(data);
  if(sig!==songsSig){const curUrl=idx>=0&&songs[idx]?songs[idx].url:null;const blobs={};songs.forEach(x=>{if(x._blob)blobs[x.url]=x._blob});
   songs=data;migrateFavs();songs.forEach(x=>{if(blobs[x.url])x._blob=blobs[x.url];
-   if(lyricOverrides[x.url]!==undefined){if(x.lyrics===lyricOverrides[x.url])delete lyricOverrides[x.url];else x.lyrics=lyricOverrides[x.url]}});songsSig=sig;
+   if(lyricOverrides[x.url]!==undefined){if(x.lyrics===lyricOverrides[x.url])delete lyricOverrides[x.url];else x.lyrics=lyricOverrides[x.url]}});songsSig=sig;loadGlobalCounts();
   if(curUrl){const ni=songs.findIndex(x=>x.url===curUrl);if(ni>=0)idx=ni}render();setTimeout(preloadParts,1200);if(!sharedHandled)handleSharedSong()}}catch(e){if(!songs.length)render()}}
 setInterval(()=>{if(!document.hidden)load()},20000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){updateMediaSession()}else{load();updateMediaSession()}});
@@ -419,7 +487,7 @@ function render(){
  if(tab==='fav')shown=shown.filter(s=>favs.includes(songKey(s)));
  if(q)shown=shown.filter(s=>(s.title+(s.lyrics||'')+(s.style||'')).includes(q));
  $('count').textContent=songs.length+' 首原创 · 免登录在线播放';
- const totalPlays=songs.reduce((a,x)=>a+playCountOf(x),0);
+ const totalPlays=(globalTotal!==null)?globalTotal+pendingCount('total-plays'):songs.reduce((a,x)=>a+playCountOf(x),0);
  $('totalDigits').innerHTML=totalPlays.toLocaleString('en-US').split('').map(c=>c===','?'<span class="comma">,</span>':'<span class="digit">'+c+'</span>').join('');
  if(window._lastTotal!==undefined&&totalPlays>window._lastTotal){const tb=$('totalBar');tb.classList.remove('pop');void tb.offsetWidth;tb.classList.add('pop')}
  window._lastTotal=totalPlays;
