@@ -354,6 +354,26 @@ header{background:rgba(255,255,255,.92)}
 .totalBar .tl{display:flex;flex-direction:column;gap:1px;font-size:15px}
 .totalBar .tl small{font-size:11px;color:#8e8e93;font-weight:400}
 .totalBar .digit{background:linear-gradient(180deg,#3a3a3c 0,#1c1c1e 49%,#000 50%,#2c2c2e 100%)}
+
+/* 底部独立播放器：饱满卡通现代化，主流播放器核心 */
+body{padding-bottom:190px}
+.bar{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));border-radius:28px;padding:14px 16px 12px;background:linear-gradient(135deg,rgba(255,255,255,.97),rgba(238,246,255,.96) 55%,rgba(255,240,246,.96));border:2px solid #fff;box-shadow:0 6px 0 rgba(0,122,255,.14),0 22px 44px rgba(31,45,80,.22);overflow:hidden}
+.bar::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--rainbow)}
+.progress{height:6px;border-radius:99px;margin:2px 0 12px;background:#e8eef7}
+.progress i{border-radius:99px;background:var(--rainbow)}
+.barRow{gap:10px;justify-content:space-between}
+.spin{width:58px;height:58px;font-size:24px;font-weight:800;border:4px solid #fff;box-shadow:0 5px 0 rgba(0,0,0,.14),0 12px 24px rgba(0,122,255,.28)}
+.now .t{font-size:16px;font-weight:800}
+.now .m{font-size:12.5px}
+.icobtn{width:48px;height:48px;flex:none;border-radius:50%;background:#fff;border:2px solid #e8eef7;box-shadow:0 4px 0 #e3eaf4,0 8px 16px rgba(31,45,80,.08);font-size:21px;display:flex;align-items:center;justify-content:center;transition:transform .15s cubic-bezier(.34,1.56,.64,1)}
+.icobtn:active{transform:translateY(3px) scale(.94);box-shadow:0 1px 0 #e3eaf4}
+.play{width:64px;height:64px;flex:none;font-size:25px;background:linear-gradient(145deg,#00a2ff,#007aff 48%,#5e5ce6 78%,#bf5af2);border:4px solid #fff;box-shadow:0 6px 0 rgba(0,94,203,.45),0 16px 30px rgba(0,122,255,.38);transition:transform .15s cubic-bezier(.34,1.56,.64,1)}
+.play:active{transform:translateY(4px) scale(.95);box-shadow:0 1px 0 rgba(0,94,203,.45)}
+.seekrow{margin-top:10px;font-size:12.5px;font-weight:700;color:#8e8e93}
+.seekrow input{height:8px;accent-color:#007aff}
+.uploadFab{bottom:198px}
+@media(max-width:480px){body{padding-bottom:182px}.bar{left:8px;right:8px;padding:12px 12px 10px;border-radius:26px}.barRow{gap:7px}.spin{width:52px;height:52px;font-size:21px}.icobtn{width:44px;height:44px;font-size:19px}.play{width:58px;height:58px;font-size:23px}.now .t{font-size:15px}}
+@media(max-width:360px){.spin{width:46px;height:46px}.icobtn{width:40px;height:40px;font-size:17px}.play{width:52px;height:52px;font-size:21px}.barRow{gap:5px}}
 </style></head><body>
 <header>
 <div class="top"><div class="logo">♪</div>
