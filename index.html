@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<!doctype html><!-- 独立站与空间版最新版同步 2026-12-28 15:48 复核：照片饱和色彩、黑色翻牌总播放（六位实时计数）、粉色歌词合作卡、卡通现代按键均匀排布、底部独立播放器饱满双层大按键、播放键适中+前置小图标加大、106首、今日排行按点播次数自动靠前+热度色彩每日轮换+前三奖牌、歌词在歌曲下方、评论打赏、合作微信 lzk626、不自动播放、删除/重命名仅站主后台 --><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zack原创音乐</title>
 <meta name="description" content="Zack原创音乐 · 原创 AI 音乐，免登录在线播放，点开即听">
@@ -351,30 +351,49 @@ header{background:rgba(255,255,255,.92)}
 .logo,.heroCover{border:2px solid #fff}
 .listHead .pa,.play{border:3px solid #fff;box-shadow:0 4px 0 rgba(0,94,203,.45),0 10px 20px rgba(0,122,255,.30)}
 .totalBar .digit{border-radius:8px}
+.askSheet{position:fixed;inset:0;background:rgba(20,28,40,.45);display:none;align-items:center;justify-content:center;z-index:200;padding:20px}
+.askSheet.open{display:flex}
+.askCard{background:#fff;border-radius:18px;padding:20px;width:min(420px,100%);box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.askCard p{margin:0 0 14px;font-size:15px;line-height:1.6;white-space:pre-wrap;word-break:break-word;color:#1c1c1e}
+.askCard input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #d8dde6;border-radius:11px;font-size:16px;margin-bottom:14px}
+.askBtns{display:flex;gap:10px;justify-content:flex-end}
+.askBtns button{border:0;border-radius:11px;padding:10px 20px;font-size:15px;cursor:pointer;background:rgba(120,120,128,.14);color:#1c1c1e}
+.askBtns button.primary{background:#007aff;color:#fff;font-weight:600}
 
-.totalBar .tl{display:flex;flex-direction:column;gap:1px;font-size:15px}
-.totalBar .tl small{font-size:11px;color:#8e8e93;font-weight:400}
-.totalBar .digit{background:linear-gradient(180deg,#3a3a3c 0,#1c1c1e 49%,#000 50%,#2c2c2e 100%)}
+/* 黑色翻牌总播放（照片 000,026）+ 双行文案 */
+.totalBar{padding:11px 14px}
+.totalBar .tcol{display:flex;flex-direction:column;gap:2px;min-width:0}
+.totalBar .tl{font-size:15px;font-weight:800;letter-spacing:.01em}
+.totalBar .tcol small{font-size:11.5px;color:#8e8e93;white-space:nowrap}
+.totalBar .digit{position:relative;min-width:25px;padding:5px 2px;font-size:19px;border-radius:8px;background:linear-gradient(180deg,#434346 0,#1c1c1e 49%,#000 50%,#2c2c2e 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(255,255,255,.14),0 4px 0 rgba(0,0,0,.18),0 8px 16px rgba(0,0,0,.22)}
+.totalBar .comma{font-size:17px;color:#48484a;align-self:flex-end;padding-bottom:2px}
+.totalBar .tu{font-size:14px;color:#48484a;font-weight:600}
+@media(max-width:480px){.totalBar{padding:10px 11px}.totalBar .digit{min-width:21px;font-size:16px;padding:4px 1px}.totalBar .tl{font-size:14px}.totalBar .tcol small{font-size:10.5px}}
+@media(max-width:360px){.totalBar .digit{min-width:18px;font-size:14px}.totalBar .tcol small{display:none}}
+@media(prefers-reduced-motion:reduce){.btn,.btn2,.sharebtn,#installMainBtn,.chip,.react,.collabEntry,.bigPlay,.heart{transition:none}.totalBar.pop .digit,.react.pop{animation:none}}
 
-/* 底部独立播放器：饱满卡通现代化，主流播放器核心 */
-body{padding-bottom:190px}
-.bar{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));border-radius:28px;padding:14px 16px 12px;background:linear-gradient(135deg,rgba(255,255,255,.97),rgba(238,246,255,.96) 55%,rgba(255,240,246,.96));border:2px solid #fff;box-shadow:0 6px 0 rgba(0,122,255,.14),0 22px 44px rgba(31,45,80,.22);overflow:hidden}
-.bar::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--rainbow)}
-.progress{height:6px;border-radius:99px;margin:2px 0 12px;background:#e8eef7}
-.progress i{border-radius:99px;background:var(--rainbow)}
-.barRow{gap:10px;justify-content:space-between}
-.spin{width:58px;height:58px;font-size:24px;font-weight:800;border:4px solid #fff;box-shadow:0 5px 0 rgba(0,0,0,.14),0 12px 24px rgba(0,122,255,.28)}
-.now .t{font-size:16px;font-weight:800}
-.now .m{font-size:12.5px}
-.icobtn{width:48px;height:48px;flex:none;border-radius:50%;background:#fff;border:2px solid #e8eef7;box-shadow:0 4px 0 #e3eaf4,0 8px 16px rgba(31,45,80,.08);font-size:21px;display:flex;align-items:center;justify-content:center;transition:transform .15s cubic-bezier(.34,1.56,.64,1)}
-.icobtn:active{transform:translateY(3px) scale(.94);box-shadow:0 1px 0 #e3eaf4}
-.play{width:64px;height:64px;flex:none;font-size:25px;background:linear-gradient(145deg,#00a2ff,#007aff 48%,#5e5ce6 78%,#bf5af2);border:4px solid #fff;box-shadow:0 6px 0 rgba(0,94,203,.45),0 16px 30px rgba(0,122,255,.38);transition:transform .15s cubic-bezier(.34,1.56,.64,1)}
-.play:active{transform:translateY(4px) scale(.95);box-shadow:0 1px 0 rgba(0,94,203,.45)}
-.seekrow{margin-top:10px;font-size:12.5px;font-weight:700;color:#8e8e93}
-.seekrow input{height:8px;accent-color:#007aff}
-.uploadFab{bottom:198px}
-@media(max-width:480px){body{padding-bottom:182px}.bar{left:8px;right:8px;padding:12px 12px 10px;border-radius:26px}.barRow{gap:7px}.spin{width:52px;height:52px;font-size:21px}.icobtn{width:44px;height:44px;font-size:19px}.play{width:58px;height:58px;font-size:23px}.now .t{font-size:15px}}
-@media(max-width:360px){.spin{width:46px;height:46px}.icobtn{width:40px;height:40px;font-size:17px}.play{width:52px;height:52px;font-size:21px}.barRow{gap:5px}}
+/* 底部独立播放器：饱满卡通现代化，主流播放器核心（封面标题 + 均匀大按键 + 进度） */
+body{padding-bottom:252px}
+.bar{left:50%;right:auto;transform:translateX(-50%);width:min(880px,calc(100% - 20px));box-sizing:border-box;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));border-radius:30px;padding:16px 18px 14px;background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(236,245,255,.97) 52%,rgba(255,238,246,.97));-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:2px solid #fff;box-shadow:0 6px 0 rgba(0,122,255,.14),0 24px 48px rgba(31,45,80,.24);overflow:hidden}
+.bar::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--rainbow)}
+.progress{height:7px;border-radius:99px;margin:2px 0 14px;background:#e6eef8;box-shadow:inset 0 2px 4px rgba(31,45,80,.10)}
+.progress i{border-radius:99px;background:var(--rainbow);box-shadow:0 2px 8px rgba(0,122,255,.35)}
+.barRow{flex-wrap:wrap;gap:10px;row-gap:14px;align-items:center}
+.spin{width:60px;height:60px;font-size:25px;font-weight:800;border:4px solid #fff;box-shadow:0 5px 0 rgba(0,0,0,.14),0 14px 26px rgba(0,122,255,.30)}
+.now{flex:1 1 calc(100% - 74px)}
+.now .t{font-size:17px;font-weight:800;color:#111}
+.now .m{font-size:13px;color:#8e8e93;margin-top:3px}
+.icobtn,.play{order:2}
+.icobtn{flex:1 1 0;height:54px;padding:0;border-radius:19px;background:#fff;border:2px solid #e8eef7;box-shadow:0 5px 0 #e3eaf4,0 10px 18px rgba(31,45,80,.08);font-size:22px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s cubic-bezier(.34,1.56,.64,1),box-shadow .15s ease}
+.icobtn:active{transform:translateY(4px) scale(.96);box-shadow:0 1px 0 #e3eaf4}
+.play{flex:1.35 1 0;height:64px;width:auto;border-radius:22px;font-size:26px;background:linear-gradient(145deg,#00a2ff,#007aff 46%,#5e5ce6 78%,#bf5af2);border:4px solid #fff;box-shadow:0 6px 0 rgba(0,94,203,.45),0 16px 32px rgba(0,122,255,.40);cursor:pointer;transition:transform .15s cubic-bezier(.34,1.56,.64,1),box-shadow .15s ease}
+.play:active{transform:translateY(4px) scale(.96);box-shadow:0 1px 0 rgba(0,94,203,.45)}
+.seekrow{margin-top:12px;font-size:12.5px;font-weight:700;color:#8e8e93}
+.seekrow input{height:8px;accent-color:#007aff;cursor:pointer}
+.uploadFab{bottom:calc(238px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(max-width:480px){body{padding-bottom:244px}.bar{width:calc(100% - 16px);padding:14px 14px 12px;border-radius:28px}.barRow{gap:8px;row-gap:12px}.spin{width:54px;height:54px;font-size:22px}.now{flex-basis:calc(100% - 66px)}.now .t{font-size:16px}.icobtn{height:52px;font-size:21px;border-radius:18px}.play{height:62px;font-size:25px}.uploadFab{bottom:calc(230px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}}
+@media(max-width:360px){.spin{width:48px;height:48px}.now{flex-basis:calc(100% - 60px)}.icobtn{height:48px;font-size:19px}.play{height:56px;font-size:23px}}
+@media(prefers-reduced-motion:reduce){.icobtn,.play{transition:none}.spinning{animation:none}}
 </style></head><body>
 <header>
 <div class="top"><div class="logo">♪</div>
@@ -388,7 +407,7 @@ body{padding-bottom:190px}
 <div class="hero"><div class="heroCover" id="heroCover">♪</div>
 <div><div style="opacity:.8;font-size:12px">最新上传</div><h2 id="heroTitle">Zack原创音乐</h2>
 <div class="meta" id="heroMeta">免登录 · 点开即听 · 微信 / 朋友圈 / 各社交 App 可分享</div></div></div>
-<div class="totalBar" id="totalBar"><span class="tl">▶ 网站总播放<small>累计点播 · 听得最多的排在最前</small></span><span class="digits" id="totalDigits"></span><span class="tu">次</span></div>
+<div class="totalBar" id="totalBar"><span class="tcol"><span class="tl">▶ 网站总播放</span><small>累计点播 · 听得最多的排在最前</small></span><span class="digits" id="totalDigits"></span><span class="tu">次</span></div>
 
 <div id="shareBanner"></div>
 <button class="collabEntry" onclick="openCollab()"><span class="collabIcon">🎼</span><span class="collabText"><b>你提供歌词，我可以帮你来谱曲</b><small>我们合作一首原创音乐 · 点这里投稿</small></span><span class="collabChevron">›</span></button>
@@ -401,8 +420,8 @@ body{padding-bottom:190px}
 
 <div class="list"><div class="listHead"><button class="pa" onclick="playAll()">▶</button>
 <b id="listTitle">播放全部</b><span style="color:#999" id="listCount"></span>
-<button class="btn2" id="sortBtn" style="margin-left:auto;padding:4px 10px;font-size:12px" onclick="cycleSort()">排序：播放量</button></div>
-<div style="padding:8px 16px 2px;font-size:11px;color:#999">🌈 热度色彩：<span style="color:#ff2d20;font-weight:700">红橙金 = 播放多</span> → <span style="color:#00a651">绿</span> → <span style="color:#0091ea">青蓝</span> → <span style="color:#7c4dff;font-weight:700">紫 = 播放少</span></div><div id="list"><div class="empty">加载歌单…</div></div></div>
+<button class="btn2" id="sortBtn" style="margin-left:auto;padding:4px 10px;font-size:12px" onclick="cycleSort()">今日排行 · 播放次数 🔥</button></div>
+<div style="padding:8px 16px 2px;font-size:11px;color:#999">🌈 今日热度色彩（每日轮换）：<span style="color:#ff2d20;font-weight:700">暖色 = 点播多、排在最前</span> → <span style="color:#00a651">绿</span> → <span style="color:#0091ea">青蓝</span> → <span style="color:#7c4dff;font-weight:700">冷色 = 点播少</span> · 前三 👑🥈🥉</div><div id="list"><div class="empty">加载歌单…</div></div></div>
 
 <div id="lyricHome"><div class="panel" id="lyricPanel" style="display:none"><h3 id="lyricTitle">歌词</h3>
 <div class="lyrics" id="lyrics"></div>
@@ -499,13 +518,38 @@ body{padding-bottom:190px}
 <div class="barRow"><div class="spin" id="spinCover">♪</div>
 <div class="now"><div class="t" id="now">未播放</div><div class="m" id="nowMeta">原创 AI 音乐</div></div>
 <button class="icobtn" id="modeBtn" onclick="cycleMode()" title="播放模式">🔁</button>
-<button class="icobtn" onclick="prev()">⏮</button>
-<button class="play" id="pp" onclick="toggle()">▶</button>
-<button class="icobtn" onclick="next()">⏭</button>
-<button class="icobtn" onclick="openSheet()">🎚</button></div>
+<button class="icobtn" onclick="prev()" title="上一首" aria-label="上一首">⏮</button>
+<button class="play" id="pp" onclick="toggle()" title="播放 / 暂停" aria-label="播放 / 暂停">▶</button>
+<button class="icobtn" onclick="next()" title="下一首" aria-label="下一首">⏭</button>
+<button class="icobtn" onclick="openSheet()" title="音效" aria-label="音效">🎚</button></div>
 <div class="seekrow"><span id="cur">0:00</span><input type="range" id="seek" value="0" min="0" max="100"><span id="dur">0:00</span></div>
 </div>
 <audio id="audio" crossorigin="anonymous" preload="auto" playsinline webkit-playsinline x-webkit-airplay="allow"></audio>
+<div class="askSheet" id="askSheet" role="dialog" aria-modal="true"><div class="askCard">
+<p id="askText"></p><input id="askInput" style="display:none">
+<div class="askBtns"><button id="askCancel">取消</button><button id="askOk" class="primary">确定</button></div>
+</div></div>
+<script>
+/* 空间版适配：存储兜底 + 独立站绝对地址 + 页内确认/输入框（内容与独立站浅色现代风一致） */
+try{localStorage.setItem('__t','1');localStorage.removeItem('__t')}catch(e){
+ const mem={_d:{},getItem(k){return k in this._d?this._d[k]:null},setItem(k,v){this._d[k]=String(v)},removeItem(k){delete this._d[k]}};
+ try{Object.defineProperty(window,'localStorage',{value:mem,configurable:true})}catch(e2){}
+}
+const absU=u=>/^https?:\/\//.test(u||'')?u:'https://liuzk2999-bit.github.io/'+u;
+function askDialog(text,withInput,initial){return new Promise(res=>{
+ const sh=document.getElementById('askSheet'),tx=document.getElementById('askText'),
+ inp=document.getElementById('askInput'),ok=document.getElementById('askOk'),no=document.getElementById('askCancel');
+ tx.textContent=text;inp.style.display=withInput?'block':'none';inp.value=initial||'';
+ sh.classList.add('open');if(withInput)setTimeout(()=>{inp.focus();inp.select()},60);
+ const done=v=>{sh.classList.remove('open');ok.onclick=no.onclick=sh.onclick=null;inp.onkeydown=null;res(v)};
+ ok.onclick=()=>done(withInput?inp.value:true);
+ no.onclick=()=>done(withInput?null:false);
+ sh.onclick=e=>{if(e.target===sh)done(withInput?null:false)};
+ inp.onkeydown=e=>{if(e.key==='Enter')done(inp.value)};
+})}
+const askConfirm=t=>askDialog(t,false);
+const askPrompt=(t,v)=>askDialog(t,true,v);
+</script>
 <script>
 const OWNER='liuzk2999-bit',REPO='liuzk2999-bit.github.io';
 let songs=[],idx=-1,tab='all',mode=localStorage.getItem('mode')||'seq';
@@ -590,7 +634,7 @@ function sortedIdx(){return songs.map((s,i)=>i).sort((a,b)=>{
  if(sortMode==='plays'){const d=playCountOf(songs[b])-playCountOf(songs[a]);if(d)return d}
  const dd=String(songs[b].date||'').localeCompare(String(songs[a].date||''));return dd||a-b})}
 function cycleSort(){sortMode=sortMode==='plays'?'newest':'plays';render();
- msg(sortMode==='plays'?'已按播放次数排序，点击播放最多的在最上面':'已按最新上传排序')}
+ msg(sortMode==='plays'?'今日排行：点播最多的在最上面，热度色彩每日轮换':'已按最新上传排序')}
 const A=document.getElementById('audio'),$=id=>document.getElementById(id);
 const fmt=s=>isNaN(s)?'0:00':Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const COLORS=['#ff2d20','#ff7a00','#ffc400','#00c853','#00b8d9','#007aff','#7c4dff','#ff2d92'];
@@ -598,26 +642,31 @@ const color=i=>COLORS[i%COLORS.length];
 /* 热度着色：播放越多越暖越浓（红橙金），越少越冷（青蓝紫），彩虹过渡 */
 function heatOf(song,rank,total){
  const max=Math.max(0,...songs.map(x=>playCountOf(x)));
- if(max>0){const byPlays=Math.sqrt(playCountOf(song)/max);const byRank=total>1?1-rank/(total-1):0.5;return Math.min(1,byPlays*0.82+byRank*0.18)}
+ if(max>0)return Math.sqrt(playCountOf(song)/max);
  return total>1?1-rank/(total-1)*0.85:0.5; /* 无播放数据时按排序位置过渡 */
 }
-const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
-const dailyShift=()=>{const d=new Date();const n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);return [0,18,-14,26,-22,10,-8][n%7]}; /* 每日色彩轮换：同一播放量梯度每天色相微移，越靠上越暖越浓 */
-let _daySeen=dayKey();setInterval(()=>{if(dayKey()!==_daySeen){_daySeen=dayKey();globalStarted=false;loadGlobalCounts();render();msg('新的一天，播放排行与热度色彩已更新 🔥')}},60000);
-function heatHue(h){ /* 0=紫265 → 1=红5，途经蓝青绿黄橙，每日色相轮换 */
+/* 每日轮换：以本地日期为种子，每天整体旋转热度色相，同一天内稳定、跨日自动换色 */
+function dayKey(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dailyShift(d){const shifts=[0,18,-14,26,-22,10,-8];d=d||new Date();const dayNum=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);return shifts[((dayNum%shifts.length)+shifts.length)%shifts.length]} /* 偏移数组按日轮换：数组内互不相同且首尾不同，相邻两天偏移必不相同 */
+let curDayKey=dayKey(),curDailyShift=dailyShift();
+function syncDayShift(){const k=dayKey();if(k!==curDayKey){curDayKey=k;curDailyShift=dailyShift();return true}return false}
+setInterval(()=>{if(syncDayShift())render()},30000); /* 页面开着跨过零点，自动刷新排行色彩 */
+function heatHue(h){ /* 0=紫265 → 1=红5，途经蓝青绿黄橙，再叠加当日轮换偏移 */
  const stops=[[0,265],[.25,215],[.45,175],[.62,130],[.78,52],[.9,30],[1,5]];
+ let base=5;
  for(let k=1;k<stops.length;k++){if(h<=stops[k][0]){const[a,ha]=stops[k-1],[b,hb]=stops[k];
-  return ha+(hb-ha)*(h-a)/(b-a)+dailyShift()}}return 5+dailyShift()}
+  base=ha+(hb-ha)*(h-a)/(b-a);break}}
+ return ((base+curDailyShift)%360+360)%360}
 const heatColor=(h,l)=>`hsl(${heatHue(h).toFixed(0)} ${(78+h*20).toFixed(0)}% ${l||45}%)`;
 const heatGrad=h=>`linear-gradient(135deg,${heatColor(Math.min(1,h+.18),52)},${heatColor(h,42)})`;
 let songsSig='';const lyricOverrides={};
-async function load(){try{const r=await fetch('songs.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const data=await r.json();const sig=JSON.stringify(data);
+async function load(){try{const r=await fetch('https://liuzk2999-bit.github.io/songs.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const data=await r.json();const sig=JSON.stringify(data);
  if(sig!==songsSig){const curUrl=idx>=0&&songs[idx]?songs[idx].url:null;const blobs={};songs.forEach(x=>{if(x._blob)blobs[x.url]=x._blob});
   songs=data;migrateFavs();songs.forEach(x=>{if(blobs[x.url])x._blob=blobs[x.url];
    if(lyricOverrides[x.url]!==undefined){if(x.lyrics===lyricOverrides[x.url])delete lyricOverrides[x.url];else x.lyrics=lyricOverrides[x.url]}});songsSig=sig;loadGlobalCounts();
   if(curUrl){const ni=songs.findIndex(x=>x.url===curUrl);if(ni>=0)idx=ni}render();setTimeout(preloadParts,1200);if(!sharedHandled)handleSharedSong()}}catch(e){if(!songs.length)render()}}
 setInterval(()=>{if(!document.hidden)load()},20000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){updateMediaSession()}else{load();updateMediaSession()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){updateMediaSession()}else{if(syncDayShift())render();load();updateMediaSession()}});
 window.addEventListener('pagehide',()=>updateMediaSession());
 function setTab(t){tab=t;$('tabAll').className=t==='all'?'on':'';$('tabFav').className=t==='fav'?'on':'';render()}
 /* 重复判定：同名+哈希/大小相同=重复文件；同名+大小不同=不同歌曲(版本区分) */
@@ -633,6 +682,7 @@ function dupInfo(song){
  return{kind:'version',ver,total:same.length};
 }
 function render(){
+ syncDayShift(); /* 跨日后首次渲染即用新一天的轮换色彩 */
  const _lp=$('lyricPanel');if(_lp&&$('lyricHome'))$('lyricHome').appendChild(_lp);
  const q=$('q').value.trim();
  let shown=sortedIdx().map(i=>({...songs[i],i}));
@@ -640,7 +690,7 @@ function render(){
  if(q)shown=shown.filter(s=>(s.title+(s.lyrics||'')+(s.style||'')).includes(q));
  $('count').textContent=songs.length+' 首原创 · 免登录在线播放';
  const totalPlays=(globalTotal!==null)?globalTotal+pendingCount('total-plays'):songs.reduce((a,x)=>a+playCountOf(x),0);
- $('totalDigits').innerHTML=String(totalPlays).padStart(6,'0').replace(/\B(?=(\d{3})+(?!\d))/g,',').split('').map(c=>c===','?'<span class="comma">,</span>':'<span class="digit">'+c+'</span>').join('');
+ $('totalDigits').innerHTML=(totalPlays>999999?totalPlays.toLocaleString('en-US'):String(totalPlays).padStart(6,'0').replace(/(\d{3})(\d{3})/,'$1,$2')).split('').map(c=>c===','?'<span class="comma">,</span>':'<span class="digit">'+c+'</span>').join('');
  if(window._lastTotal!==undefined&&totalPlays>window._lastTotal){const tb=$('totalBar');tb.classList.remove('pop');void tb.offsetWidth;tb.classList.add('pop')}
  window._lastTotal=totalPlays;
  $('listCount').textContent='('+shown.length+')';
@@ -651,7 +701,8 @@ function render(){
  const cmtCounts=(typeof commentCountMap==='function')?commentCountMap():{};
  $('list').innerHTML=shown.length?shown.map((s,rank)=>{const h=heatOf(s,rank,shown.length),hc=heatColor(h,42);
   const di=dupInfo(s);const cc=(cmtCounts[songKey(s)]||0)+(cmtCounts['title:'+s.title]||0);
-  return `<div class="songWrap"><div class="song ${s.i===idx?'playing':''} ${s.i===sharedIdx?'shared':''} ${di.kind==='dupfile'?'dupfile':''}" id="songRow${s.i}" style="--heat:${hc};--heatBg:${heatColor(h,94)}" onclick="play(${s.i})"><div class="num" style="color:${hc};font-weight:700">${rank===0?'👑':rank===1?'🥈':rank===2?'🥉':rank+1}</div>
+  const medal=(sortMode==='plays'&&tab==='all'&&!q&&rank<3)?['👑','🥈','🥉'][rank]:'';
+  return `<div class="songWrap"><div class="song ${s.i===idx?'playing':''} ${s.i===sharedIdx?'shared':''} ${di.kind==='dupfile'?'dupfile':''}" id="songRow${s.i}" style="--heat:${hc};--heatBg:${heatColor(h,94)}" onclick="play(${s.i})"><div class="num" ${medal?'title="今日排行第'+(rank+1)+'名" ':''}style="color:${hc};font-weight:700${medal?';font-size:16px;width:20px':''}">${medal||rank+1}</div>
    <div class="cover" style="background:${heatGrad(h)};box-shadow:0 4px 12px ${heatColor(h,70)}">${(s.title||'歌')[0]}</div>
    <div class="songInfo"><div class="t" style="color:${heatColor(h,34)};font-weight:${h>.55?700:600}">${h>.75?'🔥 ':''}${s.title}${di.kind==='dupfile'?'<span class="dupfilebadge">⚠️ 重复文件</span>':di.kind==='version'?'<span class="dupbadge" style="background:'+color(s.i)+'">版本 '+di.ver+'</span>':''}</div>
    <div class="m">${s.date||''} · ${s.style||'原创 AI 音乐'} · <span class="heatTag" style="color:${hc}">▶ ${playCountOf(s)} 次播放</span>${s.size?' · '+fmtSize(s.size):''}${di.kind==='dupfile'?' · <span class="dupwarn">与版本'+di.dupVer+'文件完全相同，建议删除</span>':di.kind==='version'?' · 版本 '+di.ver+'（文件不同）':''}</div>
@@ -692,7 +743,7 @@ function updateMediaSession(){
     title:song?song.title:($('now').textContent||'原创 AI 音乐'),
     artist:'zack',album:'Zack原创音乐',
     artwork:[{src:artworkURI(song,idx),sizes:'512x512',type:'image/svg+xml'},
-             {src:new URL('icon.svg',location.href).href,sizes:'512x512',type:'image/svg+xml'}]});
+             {src:'https://liuzk2999-bit.github.io/icon.svg',sizes:'512x512',type:'image/svg+xml'}]});
   }
   navigator.mediaSession.playbackState=A.paused?'paused':'playing';
   if(A.duration&&isFinite(A.duration)&&navigator.mediaSession.setPositionState){
@@ -713,7 +764,7 @@ function updateMediaSession(){
 }
 async function assembleParts(song){
  if(!song.parts||song._blob)return song._blob;
- let t='';for(let p=0;p<song.parts;p++)t+=await(await fetch(song.url+String(p).padStart(2,'0'))).text();
+ let t='';for(let p=0;p<song.parts;p++)t+=await(await fetch(absU(song.url)+String(p).padStart(2,'0'))).text();
  const bin=atob(t.replace(/\s/g,''));const bytes=new Uint8Array(bin.length);
  for(let j=0;j<bin.length;j++)bytes[j]=bin.charCodeAt(j);
  song._blob=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));
@@ -730,7 +781,7 @@ function preloadNext(){
  const ord=sortedIdx(),n=songs[ord[(ord.indexOf(idx)+1)%ord.length]];if(!n)return;
  setTimeout(()=>{try{
   if(n.parts){assembleParts(n).catch(()=>{})}
-  else{const a=new Audio();a.preload='auto';a.src=encodeURI(n.url)}
+  else{const a=new Audio();a.preload='auto';a.src=encodeURI(absU(n.url))}
  }catch(e){}},2500);
 }
 async function play(i,count=true){if(!songs[i])return;const mySeq=++playSeq;idx=i;if(count)pendingPlayCount=i;else if(pendingPlayCount!==i)pendingPlayCount=-1;try{history.replaceState(null,'',songShareUrl(i))}catch(e){}if(curPreset!=='原声'||curAmb!=='无')initAudio();
@@ -741,7 +792,7 @@ async function play(i,count=true){if(!songs[i])return;const mySeq=++playSeq;idx=
   if(!songs[i]._blob){msg('正在加载 '+songs[i].title+' …');
    try{await assembleParts(songs[i])}catch(e){if(mySeq===playSeq&&pendingPlayCount===i)pendingPlayCount=-1;msg('歌曲加载失败，请检查网络后重试');return}if(mySeq!==playSeq)return;msg('');}
   A.src=songs[i]._blob;
- }else A.src=encodeURI(quality==='std'&&songs[i].urlStd?songs[i].urlStd:songs[i].url);
+ }else A.src=encodeURI(absU(quality==='std'&&songs[i].urlStd?songs[i].urlStd:songs[i].url));
  A.play().catch(()=>msg('请点播放按钮开始播放'));render();if(quality!=='std')preloadNext();renderComments()}
 let lyricLines=[],lyricTimes=[],lyricIdx=-1;
 function refreshLyricEditBtn(){const b=$('lyricEditBtn');if(b)b.style.display=(typeof isOwner==='function'&&isOwner())?'':'none'}
@@ -818,10 +869,10 @@ function renameSelectedSong(){const ren=$('renSelect'),inp=$('renInput');
 function deleteSelectedSong(){const sel=$('delSelect');if(!sel||sel.value===''){msg('先选择要删除的歌曲');return}deleteSong(+sel.value)}
 function toggleUpload(){const p=$('uploadPanel');const open=p.style.display==='none';p.style.display=open?'block':'none';if(open){refreshOwnerManage();p.scrollIntoView({behavior:'smooth',block:'center'})}}
 function songVersion(i){return songs.slice(0,i+1).filter(x=>x.title===songs[i].title).length}
-function songShareUrl(i){const s=songs[i];if(!s)return location.href.split('?')[0];
+function songShareUrl(i){const s=songs[i];if(!s)return 'https://liuzk2999-bit.github.io/';
  const dup=songs.filter(x=>x.title===s.title).length>1;
- return location.origin+location.pathname+'?song='+encodeURIComponent(s.title)+(dup?'&v='+songVersion(i):'')}
-let shareTarget={title:'Zack原创音乐',text:'Zack原创音乐，点开即听',url:location.href.split('?')[0],song:-1};
+ return 'https://liuzk2999-bit.github.io/?song='+encodeURIComponent(s.title)+(dup?'&v='+songVersion(i):'')}
+let shareTarget={title:'Zack原创音乐',text:'Zack原创音乐，点开即听',url:'https://liuzk2999-bit.github.io/',song:-1};
 let sharePosterBlob=null;
 function openShareSheet(t){shareTarget=t;$('shareTitle').textContent=t.title;$('shareUrl').textContent=t.url;
  $('shareGuide').style.display='none';$('sharePosterImg').style.display='none';$('sharePosterBtns').style.display='none';
@@ -890,7 +941,7 @@ function handleSharedSong(){sharedHandled=true;
  const b=$('shareBanner');b.style.display='block';
  b.innerHTML='🎧 朋友分享了《'+songs[i].title+'》给你<br><button onclick="play('+i+');document.getElementById(\'shareBanner\').style.display=\'none\'">▶ 播放这首歌</button>'}
 function shareSite(){openShareSheet({title:'Zack原创音乐',
- text:'Zack原创音乐 · '+songs.length+' 首原创，点开即听',url:location.href.split('?')[0],song:-1})}
+ text:'Zack原创音乐 · '+songs.length+' 首原创，点开即听',url:'https://liuzk2999-bit.github.io/',song:-1})}
 function msg(t){$('msg').textContent=t}
 function localPlay(i){const it=(typeof i==='number'&&upQueue[i])?upQueue[i]:(upQueue.find(x=>x.checked)||upQueue[0]);
  if(!it)return msg('先选择音频文件或文件夹');
@@ -1001,7 +1052,7 @@ async function saveLyrics(){
 /* ===== 在线重命名 ===== */
 async function renameSong(i,preset){
  const old=songs[i].title;
- const name=(preset!==undefined&&preset!==null)?preset:prompt('修改歌曲名称：',old);
+ const name=(preset!==undefined&&preset!==null)?preset:await askPrompt('修改歌曲名称：',old);
  if(!name||name.trim()===old)return;
  const title=name.trim();
  const token=$('token').value.trim()||localStorage.getItem('gh_token')||'';
@@ -1026,7 +1077,7 @@ async function deleteSong(i){
  if(!token){msg('删除需要站主令牌：点右下彩色小方块填写令牌');return}
  const di=dupInfo(s);
  const label='《'+s.title+'》'+(di.kind==='dupfile'?'（⚠️ 重复文件，与版本'+di.dupVer+'相同）':di.kind==='version'?'（版本 '+di.ver+'）':'')+(s.size?' · '+fmtSize(s.size):'');
- if(!confirm('确定删除 '+label+' 吗？\n将删除歌单记录和音频文件，不可恢复。'))return;
+ if(!await askConfirm('确定删除 '+label+' 吗？\n将删除歌单记录和音频文件，不可恢复。'))return;
  msg('正在删除 '+label+' …');
  try{
   const j=await gh('songs.json',token,'GET');
@@ -1154,7 +1205,7 @@ async function publish(){
  if(items.length>1000)return msg('一次最多 1000 首');
  if(!token)return msg('发布需要站主令牌：请填写，或把 MP3 发给 Muse 代发');
  const dups=items.filter(x=>x.kind==='dup');
- if(dups.length&&!confirm('勾选中含 '+dups.length+' 首重复文件（与已上线/本批文件完全相同），仍要发布吗？'))return;
+ if(dups.length&&!await askConfirm('勾选中含 '+dups.length+' 首重复文件（与已上线/本批文件完全相同），仍要发布吗？'))return;
  localStorage.setItem('gh_token',token);
  const btn=$('publishBtn');btn.disabled=true;btn.textContent='排队发布中…';
  let ok=0,fail=0;
@@ -1219,6 +1270,7 @@ window.addEventListener('appinstalled',()=>{(document.getElementById('installBar
 function isStandalone(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone}
 function isIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent)}
 function isWeChat(){return /micromessenger/i.test(navigator.userAgent)}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 function showInstall(){
  if(isStandalone()){const b=$('installMainBtn');if(b)b.style.display='none';return}
  if(localStorage.getItem('installDismissed'))return;
@@ -1241,7 +1293,6 @@ function showInstallGuide(){
  $('installSheet').classList.add('open');
 }
 function dismissInstall(){localStorage.setItem('installDismissed','1')}
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 setTimeout(showInstall,1200);
 /* ===== 7 音质选择 ===== */
 let quality=localStorage.getItem('quality')||'high';
@@ -1333,7 +1384,7 @@ function parseCommentsData(d){
  return{enabled:d.enabled!==false,comments:Array.isArray(d.comments)?d.comments:[]};
 }
 async function loadComments(){
- try{const r=await fetch('comments.json?t='+Date.now(),{cache:'no-store'});
+ try{const r=await fetch('https://liuzk2999-bit.github.io/comments.json?t='+Date.now(),{cache:'no-store'});
   if(r.ok){const d=parseCommentsData(await r.json());
    remoteComments=d.comments;commentsEnabled=d.enabled}}catch(e){}
  renderComments();render();
@@ -1433,7 +1484,7 @@ async function shieldComment(id,hide){
  else{cmtMsgText=hide?'已屏蔽（本机留言）':'已恢复（本机留言）';renderComments()}
 }
 async function deleteComment(id){
- if(!isOwner()||!confirm('确定删除这条评论吗？删除后不可恢复。'))return;
+ if(!isOwner()||!await askConfirm('确定删除这条评论吗？删除后不可恢复。'))return;
  const inRemote=remoteComments.some(c=>c.id===id);
  localMutate(id,(l,i)=>l.splice(i,1));
  if(inRemote)await saveCommentsRemote(cur=>{
@@ -1443,7 +1494,7 @@ async function deleteComment(id){
 async function toggleCommentsEnabled(){
  if(!isOwner())return;
  const target=!commentsEnabled;
- if(!target&&!confirm('关闭评论区后，访客将不能再评论。确定关闭吗？'))return;
+ if(!target&&!await askConfirm('关闭评论区后，访客将不能再评论。确定关闭吗？'))return;
  await saveCommentsRemote(cur=>{cur.enabled=target},
   target?'评论区已开放':'评论区已关闭，访客不能再评论，约1分钟后生效');
 }
@@ -1487,7 +1538,7 @@ function renderCollabOwner(){
 async function copyCollab(i){const c=collabList()[i];if(!c)return;
  const t='🎼 歌词合作投稿\n称呼：'+(c.name||'匿名')+'\n联系方式：'+(c.contact||'未填')+'\n歌词：\n'+c.lyrics;
  const ok=await copyText(t);$('collabMsg').textContent=ok?'✅ 已复制，可粘贴发送':'请长按手动复制'}
-function deleteCollab(i){if(!isOwner()||!confirm('删除这份投稿吗？'))return;
+async function deleteCollab(i){if(!isOwner()||!await askConfirm('删除这份投稿吗？'))return;
  const list=collabList();list.splice(i,1);
  localStorage.setItem('collabSubs',JSON.stringify(list));renderCollabOwner()}
 async function submitCollab(){
