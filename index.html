@@ -102,14 +102,14 @@ h1{font-size:19px;margin:0;flex:1;background:linear-gradient(90deg,#b76e79,#c48b
 .dupwarn{color:#d70015;font-weight:700}
 .heart{flex:none;width:30px;height:36px;padding:2px;font-size:17px;line-height:1}
 .playState{flex:none;width:18px;text-align:center}
-.bigPlay{flex:none;width:54px;height:54px;border:0;border-radius:50%;background:var(--heat,#007aff);color:#fff;font-size:23px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.5);-webkit-tap-highlight-color:transparent;touch-action:manipulation;padding:0 0 0 3px}
+.bigPlay{flex:none;width:38px;height:38px;border:0;border-radius:50%;background:var(--heat,#007aff);color:#fff;font-size:16px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.5);-webkit-tap-highlight-color:transparent;touch-action:manipulation;padding:0 0 0 2px}
 .bigPlay:active{transform:scale(.93)}
 .bigPlay.paused{padding-left:0}
-@media(max-width:480px){.bigPlay{width:50px;height:50px;font-size:21px}}
-@media(max-width:360px){.bigPlay{width:46px;height:46px;font-size:19px}}
+@media(max-width:480px){.bigPlay{width:35px;height:35px;font-size:15px}}
+@media(max-width:360px){.bigPlay{width:32px;height:32px;font-size:14px}}
 #ownerManage{margin-top:14px;padding-top:12px;border-top:.5px solid var(--sep,#e5e5ea);text-align:left}
 #ownerManage h4{margin:0 0 8px;font-size:14px}
-#delSelect{width:100%;box-sizing:border-box;padding:11px;border:0;border-radius:13px;background:var(--fill,#f2f2f7);color:var(--label,#111);font:inherit;margin-bottom:8px}
+#delSelect,#renSelect,#renInput{width:100%;box-sizing:border-box;padding:11px;border:0;border-radius:13px;background:var(--fill,#f2f2f7);color:var(--label,#111);font:inherit;margin-bottom:8px}
 .cover{width:46px;height:46px}
 .num{width:16px}
 .top>div{min-width:0}
@@ -353,7 +353,11 @@ h1{background:none;-webkit-background-clip:initial;background-clip:initial;color
 <input type="password" id="token" placeholder="令牌">
 <p><button class="btn" id="publishBtn" onclick="publish()">发布选中歌曲</button>
 <button class="btn2" onclick="localPlay()">本地试听</button></p>
-<div id="ownerManage" style="display:none"><h4>站主管理 · 删除歌曲</h4>
+<div id="ownerManage" style="display:none"><h4>站主管理 · 重命名歌曲</h4>
+<select id="renSelect" aria-label="选择要重命名的歌曲" onchange="syncRenInput()"></select>
+<input id="renInput" placeholder="新歌名" aria-label="新歌名">
+<button class="btn2" onclick="renameSelectedSong()">✏️ 重命名选中歌曲</button>
+<h4 style="margin-top:14px">站主管理 · 删除歌曲</h4>
 <select id="delSelect" aria-label="选择要删除的歌曲"></select>
 <button class="btn2" onclick="deleteSelectedSong()">🗑️ 删除选中歌曲</button></div>
 <div id="msg"></div></div>
@@ -559,7 +563,6 @@ function render(){
    <div class="heatbar"><i style="width:${Math.max(6,Math.round(h*100))}%"></i></div></div>
    <button class="heart ${favs.includes(songKey(s))?'on':''}" onclick="event.stopPropagation();toggleFav(${s.i})">${favs.includes(songKey(s))?'♥':'♡'}</button>
    <button class="heart cmtBtn" title="评论 / 打赏鼓励" aria-label="评论和打赏鼓励" onclick="event.stopPropagation();toggleSongComments(${s.i})">💬${cc?'<span class="cmtBadge" id="cmtBadge'+s.i+'">'+cc+'</span>':'<span class="cmtBadge" id="cmtBadge'+s.i+'" style="display:none"></span>'}</button>
-   <button class="heart" title="重命名" onclick="event.stopPropagation();renameSong(${s.i})">✏️</button>
    ${($('token')&&($('token').value.trim()||localStorage.getItem('gh_token')))?`<button class="heart" title="修改歌词（站主）" onclick="event.stopPropagation();openLyricEditor(${s.i})">📝</button>`:''}
    <button class="heart" title="分享这首歌" onclick="event.stopPropagation();shareSong(${s.i})">⤴</button>
    <button class="bigPlay ${s.i===idx&&!A.paused?'paused':''}" title="播放" aria-label="播放《${s.title}》" onclick="event.stopPropagation();play(${s.i})">${s.i===idx&&!A.paused?'⏸':'▶'}</button></div>${(typeof openCmtKey!=='undefined'&&openCmtKey===songKey(s)&&typeof songExtraHtml==='function')?songExtraHtml(s):''}</div>`}).join('')
@@ -706,7 +709,16 @@ A.ontimeupdate=()=>{const nowMs=Date.now();if(nowMs-lastPosAt>5000){lastPosAt=no
 $('seek').oninput=e=>{if(A.duration)A.currentTime=e.target.value/100*A.duration};
 $('prog').onclick=e=>{if(A.duration)A.currentTime=e.offsetX/e.currentTarget.clientWidth*A.duration};
 function refreshOwnerManage(){const m=$('ownerManage');if(!m)return;let owner=false;try{owner=(typeof isOwner==='function'&&isOwner())}catch(e){}m.style.display=owner?'block':'none';if(owner)renderOwnerDelete()}
-function renderOwnerDelete(){const sel=$('delSelect');if(!sel)return;const cur=sel.value;sel.innerHTML=songs.map((x,i)=>'<option value="'+i+'">'+String(x.title).replace(/[<>&"]/g,'')+(x.size?' · '+fmtSize(x.size):'')+'</option>').join('');if(cur&&songs[+cur])sel.value=cur}
+function renderOwnerDelete(){const opts=songs.map((x,i)=>'<option value="'+i+'">'+String(x.title).replace(/[<>&"]/g,'')+(x.size?' · '+fmtSize(x.size):'')+'</option>').join('');
+ const sel=$('delSelect');if(sel){const cur=sel.value;sel.innerHTML=opts;if(cur&&songs[+cur])sel.value=cur}
+ const ren=$('renSelect');if(ren){const cur=ren.value;ren.innerHTML=opts;if(cur&&songs[+cur])ren.value=cur;syncRenInput(true)}}
+function syncRenInput(keep){const ren=$('renSelect'),inp=$('renInput');if(!ren||!inp||ren.value===''||!songs[+ren.value])return;
+ if(keep&&inp.value&&inp.dataset.for===ren.value)return;
+ inp.value=songs[+ren.value].title;inp.dataset.for=ren.value}
+function renameSelectedSong(){const ren=$('renSelect'),inp=$('renInput');
+ if(!ren||ren.value===''){msg('先选择要重命名的歌曲');return}
+ const name=(inp.value||'').trim();if(!name){msg('先填写新歌名');return}
+ renameSong(+ren.value,name)}
 function deleteSelectedSong(){const sel=$('delSelect');if(!sel||sel.value===''){msg('先选择要删除的歌曲');return}deleteSong(+sel.value)}
 function toggleUpload(){const p=$('uploadPanel');const open=p.style.display==='none';p.style.display=open?'block':'none';if(open){refreshOwnerManage();p.scrollIntoView({behavior:'smooth',block:'center'})}}
 function songVersion(i){return songs.slice(0,i+1).filter(x=>x.title===songs[i].title).length}
@@ -891,13 +903,13 @@ async function saveLyrics(){
  }catch(e){$('lyricMsg').textContent='保存失败：'+e.message+'（令牌无效或无权限，访客不能修改）'}
 }
 /* ===== 在线重命名 ===== */
-async function renameSong(i){
+async function renameSong(i,preset){
  const old=songs[i].title;
- const name=prompt('修改歌曲名称：',old);
+ const name=(preset!==undefined&&preset!==null)?preset:prompt('修改歌曲名称：',old);
  if(!name||name.trim()===old)return;
  const title=name.trim();
  const token=$('token').value.trim()||localStorage.getItem('gh_token')||'';
- songs[i].title=title;render();
+ songs[i].title=title;render();if(typeof refreshOwnerManage==='function')refreshOwnerManage();
  if(idx===i)$('now').textContent=title;
  if(!token){msg('已本地改名为「'+title+'」。无令牌未同步，请发 Muse 同步到网站，或填写令牌后重试。');return}
  try{msg('正在同步新名称到网站…');
