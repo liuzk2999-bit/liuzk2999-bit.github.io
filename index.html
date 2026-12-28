@@ -227,6 +227,15 @@ h1{background:none;-webkit-background-clip:initial;background-clip:initial;color
 .qbadge.scan{background:#eef2ff;color:#4a5aa8}
 .qbadge.done{background:#e8f7ee;color:#1c7c3c}
 .qbadge.fail{background:#fdecec;color:#c0392b}
+.totalBar{margin:0 14px 8px;padding:8px 14px;border-radius:16px;display:flex;align-items:center;gap:10px;background:linear-gradient(120deg,rgba(255,255,255,.92),rgba(238,245,255,.85) 55%,rgba(245,240,255,.9));border:.5px solid rgba(255,255,255,.75);box-shadow:0 6px 18px rgba(31,45,80,.07);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%)}
+.totalBar .tl{font-size:13px;font-weight:700;color:var(--label);white-space:nowrap}
+.totalBar .digits{margin-left:auto;display:flex;gap:3px;align-items:center}
+.totalBar .digit{min-width:23px;text-align:center;background:linear-gradient(180deg,#2c3540,#1f2933 55%,#161d24);color:#fff;border-radius:6px;padding:3px 2px;font:700 17px/1.25 ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 2px 6px rgba(31,41,51,.25)}
+.totalBar .comma{font:700 15px ui-monospace,monospace;color:var(--label2)}
+.totalBar .tu{font-size:13px;color:var(--label2);white-space:nowrap}
+.totalBar.pop .digit{animation:digitPop .45s ease}
+@keyframes digitPop{0%{transform:translateY(0)}40%{transform:translateY(-4px) scale(1.08)}100%{transform:translateY(0)}}
+@media(max-width:480px){.totalBar{margin:0 10px 6px;padding:7px 11px;border-radius:14px}.totalBar .digit{min-width:20px;font-size:15px}}
 </style></head><body>
 <header>
 <div class="top"><div class="logo">♪</div>
@@ -240,6 +249,7 @@ h1{background:none;-webkit-background-clip:initial;background-clip:initial;color
 <div class="hero"><div class="heroCover" id="heroCover">♪</div>
 <div><div style="opacity:.8;font-size:12px">最新上传</div><h2 id="heroTitle">Zack原创音乐</h2>
 <div class="meta" id="heroMeta">免登录 · 点开即听 · 微信 / 朋友圈 / 各社交 App 可分享</div></div></div>
+<div class="totalBar" id="totalBar"><span class="tl">▶ 网站总播放</span><span class="digits" id="totalDigits"></span><span class="tu">次</span></div>
 
 <div id="shareBanner"></div>
 <div class="actions">
@@ -409,6 +419,10 @@ function render(){
  if(tab==='fav')shown=shown.filter(s=>favs.includes(songKey(s)));
  if(q)shown=shown.filter(s=>(s.title+(s.lyrics||'')+(s.style||'')).includes(q));
  $('count').textContent=songs.length+' 首原创 · 免登录在线播放';
+ const totalPlays=songs.reduce((a,x)=>a+playCountOf(x),0);
+ $('totalDigits').innerHTML=totalPlays.toLocaleString('en-US').split('').map(c=>c===','?'<span class="comma">,</span>':'<span class="digit">'+c+'</span>').join('');
+ if(window._lastTotal!==undefined&&totalPlays>window._lastTotal){const tb=$('totalBar');tb.classList.remove('pop');void tb.offsetWidth;tb.classList.add('pop')}
+ window._lastTotal=totalPlays;
  $('listCount').textContent='('+shown.length+')';
  $('sortBtn').textContent=sortMode==='plays'?'排序：播放次数 🔥':'排序：最新上传';
  const newest=songs.length?songs[sortedIdx().slice().sort((a,b)=>String(songs[b].date||'').localeCompare(String(songs[a].date||''))||a-b)[0]]:null;
