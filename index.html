@@ -328,6 +328,7 @@ header{background:rgba(255,255,255,.92)}
 .btn,.sharebtn,#installMainBtn,.upBtn{box-shadow:0 5px 0 rgba(0,0,0,.14),0 10px 20px rgba(0,122,255,.22),inset 0 2px 0 rgba(255,255,255,.55)}
 #installMainBtn{box-shadow:0 5px 0 #d65300,0 12px 22px rgba(255,106,0,.32),inset 0 2px 0 rgba(255,255,255,.55)}
 .actions .btn{box-shadow:0 5px 0 #005ecb,0 12px 22px rgba(0,122,255,.30),inset 0 2px 0 rgba(255,255,255,.55)}
+.actions>*{flex:1 1 auto;text-align:center}
 .btn2{background:#fff;border:2px solid #e8eef7;color:#007aff;box-shadow:0 4px 0 #e3eaf4,0 8px 16px rgba(31,45,80,.07)}
 .sharebtn{border:2px solid #dbeafe;box-shadow:0 4px 0 #dbeafe}
 .btn:active,.btn2:active,.sharebtn:active,#installMainBtn:active,.chip:active,.react:active{transform:translateY(3px) scale(.97);box-shadow:0 1px 0 rgba(0,0,0,.12)}
@@ -394,7 +395,6 @@ body{padding-bottom:190px}
 <div class="actions">
 <button id="installMainBtn" onclick="oneClickInstall()">📲 一键添加到主屏幕</button>
 <button class="btn" onclick="playAll()">▶ 播放全部</button>
-<button class="btn2" onclick="shareSite()">分享</button>
 <button class="btn2" onclick="openSleep()">⏰ 定时关闭<span id="sleepTag"></span></button>
 <button class="btn2" id="qualityBtn" onclick="cycleQuality()">音质：高品质</button>
 </div>
