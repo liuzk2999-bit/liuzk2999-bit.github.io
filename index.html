@@ -598,13 +598,16 @@ const color=i=>COLORS[i%COLORS.length];
 /* 热度着色：播放越多越暖越浓（红橙金），越少越冷（青蓝紫），彩虹过渡 */
 function heatOf(song,rank,total){
  const max=Math.max(0,...songs.map(x=>playCountOf(x)));
- if(max>0)return Math.sqrt(playCountOf(song)/max);
+ if(max>0){const byPlays=Math.sqrt(playCountOf(song)/max);const byRank=total>1?1-rank/(total-1):0.5;return Math.min(1,byPlays*0.82+byRank*0.18)}
  return total>1?1-rank/(total-1)*0.85:0.5; /* 无播放数据时按排序位置过渡 */
 }
-function heatHue(h){ /* 0=紫265 → 1=红5，途经蓝青绿黄橙 */
+const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const dailyShift=()=>{const d=new Date();const n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);return [0,18,-14,26,-22,10,-8][n%7]}; /* 每日色彩轮换：同一播放量梯度每天色相微移，越靠上越暖越浓 */
+let _daySeen=dayKey();setInterval(()=>{if(dayKey()!==_daySeen){_daySeen=dayKey();globalStarted=false;loadGlobalCounts();render();msg('新的一天，播放排行与热度色彩已更新 🔥')}},60000);
+function heatHue(h){ /* 0=紫265 → 1=红5，途经蓝青绿黄橙，每日色相轮换 */
  const stops=[[0,265],[.25,215],[.45,175],[.62,130],[.78,52],[.9,30],[1,5]];
  for(let k=1;k<stops.length;k++){if(h<=stops[k][0]){const[a,ha]=stops[k-1],[b,hb]=stops[k];
-  return ha+(hb-ha)*(h-a)/(b-a)}}return 5}
+  return ha+(hb-ha)*(h-a)/(b-a)+dailyShift()}}return 5+dailyShift()}
 const heatColor=(h,l)=>`hsl(${heatHue(h).toFixed(0)} ${(78+h*20).toFixed(0)}% ${l||45}%)`;
 const heatGrad=h=>`linear-gradient(135deg,${heatColor(Math.min(1,h+.18),52)},${heatColor(h,42)})`;
 let songsSig='';const lyricOverrides={};
@@ -641,14 +644,14 @@ function render(){
  if(window._lastTotal!==undefined&&totalPlays>window._lastTotal){const tb=$('totalBar');tb.classList.remove('pop');void tb.offsetWidth;tb.classList.add('pop')}
  window._lastTotal=totalPlays;
  $('listCount').textContent='('+shown.length+')';
- $('sortBtn').textContent=sortMode==='plays'?'排序：播放次数 🔥':'排序：最新上传';
+ $('sortBtn').textContent=sortMode==='plays'?'今日排行 · 播放次数 🔥':'排序：最新上传';
  const newest=songs.length?songs[sortedIdx().slice().sort((a,b)=>String(songs[b].date||'').localeCompare(String(songs[a].date||''))||a-b)[0]]:null;
  if(newest){$('heroTitle').textContent=newest.title;$('heroCover').textContent=(newest.title||'♪')[0];
   $('heroMeta').textContent=(newest.date||'')+' · 原创 AI 音乐';}
  const cmtCounts=(typeof commentCountMap==='function')?commentCountMap():{};
  $('list').innerHTML=shown.length?shown.map((s,rank)=>{const h=heatOf(s,rank,shown.length),hc=heatColor(h,42);
   const di=dupInfo(s);const cc=(cmtCounts[songKey(s)]||0)+(cmtCounts['title:'+s.title]||0);
-  return `<div class="songWrap"><div class="song ${s.i===idx?'playing':''} ${s.i===sharedIdx?'shared':''} ${di.kind==='dupfile'?'dupfile':''}" id="songRow${s.i}" style="--heat:${hc};--heatBg:${heatColor(h,94)}" onclick="play(${s.i})"><div class="num" style="color:${hc};font-weight:700">${rank+1}</div>
+  return `<div class="songWrap"><div class="song ${s.i===idx?'playing':''} ${s.i===sharedIdx?'shared':''} ${di.kind==='dupfile'?'dupfile':''}" id="songRow${s.i}" style="--heat:${hc};--heatBg:${heatColor(h,94)}" onclick="play(${s.i})"><div class="num" style="color:${hc};font-weight:700">${rank===0?'👑':rank===1?'🥈':rank===2?'🥉':rank+1}</div>
    <div class="cover" style="background:${heatGrad(h)};box-shadow:0 4px 12px ${heatColor(h,70)}">${(s.title||'歌')[0]}</div>
    <div class="songInfo"><div class="t" style="color:${heatColor(h,34)};font-weight:${h>.55?700:600}">${h>.75?'🔥 ':''}${s.title}${di.kind==='dupfile'?'<span class="dupfilebadge">⚠️ 重复文件</span>':di.kind==='version'?'<span class="dupbadge" style="background:'+color(s.i)+'">版本 '+di.ver+'</span>':''}</div>
    <div class="m">${s.date||''} · ${s.style||'原创 AI 音乐'} · <span class="heatTag" style="color:${hc}">▶ ${playCountOf(s)} 次播放</span>${s.size?' · '+fmtSize(s.size):''}${di.kind==='dupfile'?' · <span class="dupwarn">与版本'+di.dupVer+'文件完全相同，建议删除</span>':di.kind==='version'?' · 版本 '+di.ver+'（文件不同）':''}</div>
